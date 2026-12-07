@@ -14,8 +14,9 @@ export default createClass('FontInstaller', {
   mount: async function (callback) {
     const nodes = [];
     try {
-      await Promise.all(
-        Object.values(FontManager.getFontList()).map(async (fontInfo) => {
+      // Missing fonts use the browser fallback, as in the editor renderer.
+      await Promise.allSettled(
+        Object.values(FontManager.getFontList()).map((fontInfo) => {
           const file = fontInfo.meta.src.split('/').pop();
           const url = new URL(file, new URL(this.resource, this.doc.baseURI)).href;
           fontInfo.meta.src = url;
@@ -28,11 +29,10 @@ export default createClass('FontInstaller', {
             ') format("woff"); }';
           this.doc.head.appendChild(style);
           nodes.push(style);
-          const loaded = await this.doc.fonts.load(
+          return this.doc.fonts.load(
             '50px ' + JSON.stringify(fontInfo.meta.fontFamily),
             characters.join(''),
           );
-          if (!loaded.length) throw new Error('Font could not be loaded: ' + url);
         }),
       );
       initFontSystemInfo(this.doc);

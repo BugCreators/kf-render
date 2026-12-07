@@ -1,4 +1,4 @@
-/** Share one initialization and allow retry after failed font loading. */
+/** Share initialization and allow retry after installation or measurement errors. */
 export function createResourceLoader(install, Formula, baseURI) {
   let pending;
   return {
