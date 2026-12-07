@@ -122,7 +122,7 @@ var DEFAULT_OPTIONS = {
       this.insertExpression(expression, this.expressions.length);
     },
     resize: function () {
-      var renderBox = this.container.getFixRenderBox();
+      var renderBox = this.container.getRenderBox('paper');
 
       this.node.setAttribute('width', renderBox.width);
       this.node.setAttribute('height', renderBox.height);

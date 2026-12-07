@@ -23,8 +23,8 @@ function generate(exp) {
     fontSize = exp.getFixRenderBox().height,
     group = new kity.Group(),
     offset = 0,
-    leftOp = new Text(left, 'KF AMS MAIN').fill('black'),
-    rightOp = new Text(right, 'KF AMS MAIN').fill('black');
+    leftOp = new Text(left === '.' ? '' : left, 'KF AMS MAIN').fill('black'),
+    rightOp = new Text(right === '.' ? '' : right, 'KF AMS MAIN').fill('black');
 
   leftOp.setFontSize(fontSize);
   rightOp.setFontSize(fontSize);

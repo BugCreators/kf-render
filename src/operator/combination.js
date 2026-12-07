@@ -22,17 +22,13 @@ export default createClass('CombinationOperator', {
       // 垂直距离最大偏移
       maxOffsetTop = 0,
       maxOffsetBottom = 0,
-      cached = [],
-      // 偏移集合
-      offsets = [];
+      cached = [];
 
     kity.Utils.each(operands, function (operand) {
       var box = operand.getFixRenderBox(),
         offsetY = operand.getOffset();
 
-      box.height -= offsetY.top + offsetY.bottom;
       cached.push(box);
-      offsets.push(offsetY);
       maxOffsetTop = Math.max(offsetY.top, maxOffsetTop);
       maxOffsetBottom = Math.max(offsetY.bottom, maxOffsetBottom);
       maxHeight = Math.max(box.height, maxHeight);
@@ -41,10 +37,7 @@ export default createClass('CombinationOperator', {
     kity.Utils.each(operands, function (operand, index) {
       var box = cached[index];
 
-      operand.translate(
-        offsetX - box.x,
-        (maxHeight - (box.y + box.height)) / 2 + maxOffsetBottom - offsets[index].bottom,
-      );
+      operand.translate(offsetX - box.x, (maxHeight - (box.y + box.height)) / 2);
 
       offsetX += box.width;
     });

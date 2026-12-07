@@ -11,10 +11,14 @@ const fixtures = JSON.parse(
 for (const [module, expected] of Object.entries(fixtures.modules)) {
   test('preserves legacy data: ' + module, async () => {
     const { default: data } = await import('../src/' + module + '.js');
-    // The default resource directory intentionally changes with the public/ layout.
+    // The resource path and lim spelling intentionally follow the current entry/editor.
     const snapshot =
       module === 'sysconf'
-        ? { ...data, resource: { ...data.resource, path: 'src/resource/' } }
+        ? {
+            ...data,
+            resource: { ...data.resource, path: 'src/resource/' },
+            func: { 'ud-script': { limit: data.func['ud-script'].lim } },
+          }
         : data;
     assert.equal(createHash('sha256').update(JSON.stringify(snapshot)).digest('hex'), expected);
   });

@@ -49,6 +49,12 @@ export default createClass('FunctionOperator', {
 function generateOperator() {
   var opShape = new Text(this.funcName, 'KF AMS ROMAN');
   this.addOperatorShape(opShape);
+  opShape.getBaseline = function () {
+    return opShape.getFixRenderBox().height;
+  };
+  opShape.getMeanline = function () {
+    return 0;
+  };
 
   return opShape;
 }

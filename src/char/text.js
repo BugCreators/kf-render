@@ -77,7 +77,6 @@ export default createClass('Text', {
       var data = FontManager.getCharacterValue(input, fontFamily);
 
       if (!data) {
-        console.error('missing code: ' + input);
         return '';
       }
 
