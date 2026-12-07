@@ -53,7 +53,7 @@ npm run preview
 </script>
 ```
 
-构建输出 `kityformula-render.js`（ESM）、`kity-formula-render.all.js`（浏览器未压缩版）和 `kity-formula-render.all.min.js`（浏览器压缩版）。均导出原有表达式构造器、`Operator`、`ResourceManager`，并额外导出 `Formula`。ESM 同时提供包含所有公共接口的默认导出。
+构建输出 `kityformula-render.js`（ESM）、`kity-formula-render.all.js`（浏览器未压缩版）和 `kity-formula-render.all.min.js`（浏览器压缩版）。均导出原有表达式构造器、`Operator`、`ResourceManager`、`hasLatexSymbol(name)`，并额外导出 `Formula`。ESM 同时提供包含所有公共接口的默认导出。`hasLatexSymbol` 查询主字体是否提供指定 LaTeX 符号，例如 `hasLatexSymbol('alpha')`。
 
 ## 浏览器脚本接入
 
@@ -76,16 +76,17 @@ npm run preview
 
 保留 Kity 类元数据，支持旧编辑器通过 `kity.createClass` 继承表达式和调用父类方法。项目内部显式调用父类，避免严格模式下的 `caller` 限制。
 
-补齐旧源码遗漏的求和上下限联合排版方法，行为与 parser 自带的浏览器渲染包一致，支持同时包含上下限的求和表达式。
+渲染行为与 `kityformula-editor/public/lib/kity-formula-render.all.js` 对齐：组合表达式按完整高度居中，`lim` 使用上下限排版，其他函数支持侧边上下标，括号中的 `.` 表示隐藏该侧，自动尺寸使用画布坐标。支持同时包含上下限的求和表达式，未知转义符号安静地忽略。图片导出统一异步使用 Canvas，保持编辑器的字体和绘制行为。
 
-字体路径相对页面 URL 解析，支持相对路径、站点绝对路径和 CDN URL，应以 `/` 结尾。默认 `resource/`，部署时应显式传入实际字体目录。字体使用 Font Loading API，加载成功后才测量排版；多个 `ready` 调用共享初始化，完成后仍异步回调。返回 Promise，字体加载失败会拒绝，并允许重新调用重试。现代工具链版本面向支持 ES Modules 和 Font Loading API 的浏览器。
+字体路径相对页面 URL 解析，支持相对路径、站点绝对路径和 CDN URL，应以 `/` 结尾。默认 `resource/`，部署时应显式传入实际字体目录。字体使用 Font Loading API，等待所有加载请求结束后再测量排版；部分或全部字体缺失时使用浏览器回退字体，仍完成就绪回调。多个 `ready` 调用共享初始化，完成后仍异步回调，并返回 Promise。安装或度量异常会拒绝，允许再次调用重试。现代工具链版本面向支持 ES Modules 和 Font Loading API 的浏览器。
 
 ## 验证
 
 - `npm run lint`：Oxlint 正确性检查、Stylelint 标准规则。
 - `npm run format` / `npm run format:check`：2 空格、LF、JavaScript 单引号，与 parser 一致。
 - `npm test`：19 项回归，覆盖旧版字符、字体和配置数据，以及资源并发、后续回调、路径解析、失败重试和回调异常隔离。
-- `npm run test:browser`：构建后检查 20 个示例 SVG、子目录部署、三种库输出、Parser 命名空间、旧编辑器继承，以及 SVG / Canvas 路径的图片导出。
+- `npm run test:browser`：构建后检查 20 个示例 SVG、子目录部署、三种库输出、Parser 命名空间、旧编辑器继承，以及 Canvas 图片导出。
+- `npm run test:editor`：与编辑器现用包直接比较公共 API、15 组排版及 PNG/JPEG 像素，验证字体缺失回退；在实际编辑器中检查 15 组公式的排版与源码、扩展公式和键盘输入，覆盖三种产物。默认读取同级 `kityformula-editor`，也可通过 `EDITOR_ROOT` 指定其目录。测试通过 HTTP 替换依赖，不修改编辑器文件。
 
 浏览器测试使用 Playwright，首次安装 Chromium：
 
@@ -95,7 +96,7 @@ npm run build
 npm run test:browser
 ```
 
-也可通过 `BROWSER_EXECUTABLE` 环境变量指定 Chromium / Edge 可执行文件。SVG 基准来自重构前的 `d49b5df` 源码，统一使用 Kity 2.0.5，并等待字体完成加载后采集。基准位于 `test/fixtures/legacy-svg.json`，采集环境为 Windows Chromium；更换平台时需复核字体度量差异。
+也可通过 `BROWSER_EXECUTABLE` 环境变量指定 Chromium / Edge 可执行文件。当前 SVG 基准从编辑器现用渲染包独立采集，位于 `test/fixtures/editor-svg.json`，记录参考文件的 SHA256；统一使用 Kity 2.0.5，并等待字体加载结束。重构前 `d49b5df` 的历史基准保留在 `test/fixtures/legacy-svg.json`。同步组合排版后，20 个示例中 `script`、`sqrt`、`sum-int`、`symbol-other` 四页与历史基准不同，当前结果与编辑器一致。采集环境为 Windows Chromium；更换平台时需复核字体度量差异。
 
 ## 版权与许可
 
