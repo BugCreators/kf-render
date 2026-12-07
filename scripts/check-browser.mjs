@@ -120,6 +120,8 @@ try {
       formula.appendExpression(expression);
       const png = await new Promise((done) => formula.toPNG(done));
       const jpg = await new Promise((done) => formula.toJPG(done));
+      Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Firefox' });
+      const canvasPNG = await new Promise((done) => formula.toPNG(done));
       formula.clearExpressions();
       return {
         exportCount: Object.keys(window.renderExports).length,
@@ -127,6 +129,7 @@ try {
         formulaExported: window.renderExports.Formula === Formula,
         png: png.startsWith('data:image/png;base64,'),
         jpg: jpg.startsWith('data:image/jpeg;base64,'),
+        canvasPNG: canvasPNG.startsWith('data:image/png;base64,'),
         cleared: formula.expressions.length === 0,
         sumHasBothLimits: sumHeight > 50,
       };
@@ -134,7 +137,7 @@ try {
     assert.deepEqual(errors, []);
     assert.equal(result.exportCount, 18);
     assert.equal(result.sumHasBothLimits, true);
-    for (const key of ['parserPreserved', 'formulaExported', 'png', 'jpg', 'cleared'])
+    for (const key of ['parserPreserved', 'formulaExported', 'png', 'jpg', 'canvasPNG', 'cleared'])
       assert.equal(result[key], true, key);
     console.log('PASS public API, editor inheritance and PNG/JPEG: ' + filename);
     await page.close();
