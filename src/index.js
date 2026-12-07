@@ -1,6 +1,7 @@
 import kity from './kity.js';
 import Formula from './formula.js';
 import ResourceManager from './resource-manager.js';
+import FontManager from './font/manager.js';
 import Operator from './operator/operator.js';
 import Expression from './expression/expression.js';
 import CompoundExpression from './expression/compound.js';
@@ -25,9 +26,14 @@ kity.extendClass(kity.Shape, {
     return this.transform.translate;
   },
 });
+function hasLatexSymbol(name) {
+  return !!FontManager.getCharacterValue(name, 'KF AMS MAIN');
+}
+
 const api = {
   Formula,
   ResourceManager,
+  hasLatexSymbol,
   Operator,
   Expression,
   CompoundExpression,
@@ -49,6 +55,7 @@ Object.assign(window.kf, api);
 export {
   Formula,
   ResourceManager,
+  hasLatexSymbol,
   Operator,
   Expression,
   CompoundExpression,
