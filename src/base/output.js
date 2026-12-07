@@ -20,7 +20,7 @@ export default createClass('Output', {
 function toImage(formula, type, cb) {
   var rectSpace = formula.container.getRenderBox();
 
-  return getBase64DataURL(
+  return drawToCanvas(
     formula.node.ownerDocument,
     {
       width: rectSpace.width,
@@ -30,32 +30,6 @@ function toImage(formula, type, cb) {
     type,
     cb,
   );
-}
-
-function getBase64DataURL(doc, data, type, cb) {
-  var canvas = null,
-    args = arguments,
-    ctx = null;
-
-  if (!isChromeCore()) {
-    drawToCanvas.apply(null, args);
-  } else {
-    canvas = getImageCanvas(doc, data.width, data.height, type);
-    ctx = canvas.getContext('2d');
-
-    var image = new Image();
-
-    image.onload = function () {
-      try {
-        ctx.drawImage(image, 0, 0);
-        cb(canvas.toDataURL(type));
-      } catch {
-        drawToCanvas.apply(null, args);
-      }
-    };
-
-    image.src = getSVGDataURL(data.content);
-  }
 }
 
 function getSVGContent(svgNode) {
@@ -71,10 +45,6 @@ function getSVGContent(svgNode) {
   tmp.appendChild(svgNode.cloneNode(true));
 
   return tmp.innerHTML.replace(/<svg[^>]+?>/i, start.join('')).replace(/&nbsp;/g, '');
-}
-
-function getSVGDataURL(data) {
-  return 'data:image/svg+xml;base64,' + window.btoa(unescape(encodeURIComponent(data)));
 }
 
 function getImageCanvas(doc, width, height, type) {
@@ -97,15 +67,13 @@ function drawToCanvas(doc, data, type, cb) {
 
   canvas.style.cssText = 'position: absolute; top: 0; left: 100000px; z-index: -1;';
 
-  doc.body.appendChild(canvas);
-  canvg(canvas, data.content);
-  doc.body.removeChild(canvas);
-
   window.setTimeout(function () {
+    doc.body.appendChild(canvas);
+    try {
+      canvg(canvas, data.content);
+    } finally {
+      canvas.remove();
+    }
     cb(canvas.toDataURL(type));
-  }, 50);
-}
-
-function isChromeCore() {
-  return window.navigator.userAgent.indexOf('Chrome') !== -1;
+  }, 0);
 }
