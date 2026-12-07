@@ -102,6 +102,8 @@ npm run dev
 
 浏览器测试前需执行 `npm run build`，并通过 `npx playwright install chromium` 安装测试浏览器，或用 `BROWSER_EXECUTABLE` 指定可执行文件。编辑器集成测试和兼容性测试默认依赖同级 `kityformula-editor` 仓库，可用 `EDITOR_ROOT` 指定其路径。兼容性测试必须通过 `BROWSER_EXECUTABLE` 指定真实 Chromium 86 内核的浏览器。
 
+编辑器更换渲染依赖后，可用 `EDITOR_REFERENCE` 指定原始参考包的路径；该文件须与测试基准记录的 SHA256 一致。
+
 ## 浏览器兼容性
 
 生产构建支持 Chromium 86 及以上内核，包括采用该内核的 360 浏览器极速模式。已通过 Chromium 86 实测；360 浏览器壳层未单独测试，IE 兼容模式不在支持范围内。

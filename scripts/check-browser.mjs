@@ -14,10 +14,11 @@ const sourceRoot = resolve('.');
 const reference =
   process.env.COMPARE_EDITOR_REFERENCE === '1'
     ? await readFile(
-        resolve(
-          process.env.EDITOR_ROOT ?? '../kityformula-editor',
-          'public/lib/kity-formula-render.all.js',
-        ),
+        process.env.EDITOR_REFERENCE ??
+          resolve(
+            process.env.EDITOR_ROOT ?? '../kityformula-editor',
+            'public/lib/kity-formula-render.all.js',
+          ),
       )
     : undefined;
 if (reference)

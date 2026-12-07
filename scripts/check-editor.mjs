@@ -9,7 +9,9 @@ import { launchBrowser } from './browser.mjs';
 // Keep the editor's installed renderer untouched and substitute each build over HTTP.
 const editorRoot = resolve(process.env.EDITOR_ROOT ?? '../kityformula-editor');
 const dist = resolve('dist');
-const reference = await readFile(resolve(editorRoot, 'public/lib/kity-formula-render.all.js'));
+const reference = await readFile(
+  process.env.EDITOR_REFERENCE ?? resolve(editorRoot, 'public/lib/kity-formula-render.all.js'),
+);
 const fixture = JSON.parse(
   await readFile(new URL('../test/fixtures/editor-svg.json', import.meta.url), 'utf8'),
 );
@@ -93,6 +95,12 @@ async function snapshot(page) {
       'hidden-left': () => new kf.BracketsExpression('.', ')', new kf.FractionExpression('1', '2')),
       'hidden-right': () => new kf.BracketsExpression('(', '.', 'x'),
       'hidden-both': () => new kf.BracketsExpression('.', '.', 'x'),
+      'brackets-two-args': () => new kf.BracketsExpression('|', 'x'),
+      'brackets-explicit-undefined': () => new kf.BracketsExpression('(', ')', undefined),
+      'empty-combination': () => new kf.CombinationExpression(),
+      'mixed-combination': () =>
+        new kf.CombinationExpression(null, 'x', undefined, 0, new kf.FractionExpression('a', 'b')),
+      'multi-integral': () => new kf.IntegrationExpression('xdx', '1', '0').setType(3),
       symbols: () => new kf.TextExpression('\\alpha\\+\\infty\\+\\missingSymbol\\'),
       empty: () => new kf.EmptyExpression(),
       'resize-viewbox': () => new kf.FractionExpression('a+b', 'c'),
@@ -192,7 +200,9 @@ try {
     for (const name of Object.keys(expected.results))
       assert.deepEqual(actual.results[name], expected.results[name], filename + ': ' + name);
     assert.deepEqual(actual.images, expected.images, filename + ': PNG/JPEG pixels');
-    console.log('PASS editor renderer API, 15 layouts and export pixels: ' + filename);
+    console.log(
+      `PASS editor renderer API, ${Object.keys(expected.results).length} layouts and export pixels: ${filename}`,
+    );
   }
   assert.deepEqual(errors, []);
   await page.close();
@@ -250,7 +260,9 @@ try {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.route('**/lib/kity-formula-render.all.js', async (route) => {
+    let substituted = false;
+    await page.route(/\/lib\/kity-formula-render\.all(?:\.min)?\.js(?:\?.*)?$/, async (route) => {
+      substituted = true;
       if (filename === 'kityformula-render.js') {
         await page.evaluate(async (url) => import(url), origin + '/__renderer__/' + filename);
         await route.fulfill({ contentType: 'text/javascript', body: '' });
@@ -262,6 +274,7 @@ try {
     });
     await page.goto(origin);
     await page.waitForFunction(() => window.kfe?.isReady());
+    assert.equal(substituted, true, filename + ': editor must load the selected renderer');
     for (const [index, latex] of latexCases.entries()) {
       const result = await page.evaluate((latex) => {
         const kfe = window.kfe;
