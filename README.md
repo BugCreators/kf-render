@@ -18,6 +18,12 @@ npm run preview
 
 首页链接到全部 20 个字符与表达式示例。保留原示例地址，脚本位于 `src/demo/`，样式位于 `assets/styles/`。构建先输出示例站点，再输出库，统一放在 `dist/`；完整部署此目录，支持根目录和子目录访问。
 
+## 浏览器兼容性
+
+生产库的三种格式及示例站点均以 `chrome86` 为 JavaScript 和 CSS 构建目标，用于支持 360 浏览器的 Chromium 86 极速模式。运行时需要 SVG、Canvas、Promise 和 Font Loading API。继承适配使用 `hasOwnProperty.call`，示例入口使用普通异步初始化，接入代码也应将 `await` 放在异步函数内。此兼容范围不包含 360 的 IE 兼容模式；Node.js 版本要求仅适用于开发构建。
+
+已使用真实 Chromium `86.0.4240.0` 验证 20 个构建后示例、三种库格式、旧编辑器继承、字体回退、PNG/JPEG 导出，以及实际编辑器的 15 组公式和键盘输入。360 浏览器壳层和插件未纳入自动化测试。
+
 ## 目录约定
 
 | 路径                                 | 用途                             |
@@ -44,12 +50,14 @@ npm run preview
 <div id="container"></div>
 <script src="./dist/lib/kitygraph.all.js"></script>
 <script type="module">
-  const { Formula, ResourceManager, FractionExpression } =
-    await import('./dist/kityformula-render.js');
+  import { Formula, ResourceManager, FractionExpression } from './dist/kityformula-render.js';
 
-  await ResourceManager.ready(undefined, { path: './dist/resource/' });
-  const formula = new Formula(document.getElementById('container'), { fontsize: 40 });
-  formula.appendExpression(new FractionExpression('a+b', 'c'));
+  async function start() {
+    await ResourceManager.ready(undefined, { path: './dist/resource/' });
+    const formula = new Formula(document.getElementById('container'), { fontsize: 40 });
+    formula.appendExpression(new FractionExpression('a+b', 'c'));
+  }
+  start().catch(console.error);
 </script>
 ```
 
@@ -87,6 +95,7 @@ npm run preview
 - `npm test`：19 项回归，覆盖旧版字符、字体和配置数据，以及资源并发、后续回调、路径解析、失败重试和回调异常隔离。
 - `npm run test:browser`：构建后检查 20 个示例 SVG、子目录部署、三种库输出、Parser 命名空间、旧编辑器继承，以及 Canvas 图片导出。
 - `npm run test:editor`：与编辑器现用包直接比较公共 API、15 组排版及 PNG/JPEG 像素，验证字体缺失回退；在实际编辑器中检查 15 组公式的排版与源码、扩展公式和键盘输入，覆盖三种产物。默认读取同级 `kityformula-editor`，也可通过 `EDITOR_ROOT` 指定其目录。测试通过 HTTP 替换依赖，不修改编辑器文件。
+- `npm run test:compat`：使用 `BROWSER_EXECUTABLE` 指定的真实 Chromium 86，校验内核主版本，再运行全部示例和编辑器回归。示例直接对比同一内核中的原编辑器渲染包，避免不同 Chromium 版本的字体度量差异影响固定 SVG 哈希判断。
 
 浏览器测试使用 Playwright，首次安装 Chromium：
 
@@ -97,6 +106,16 @@ npm run test:browser
 ```
 
 也可通过 `BROWSER_EXECUTABLE` 环境变量指定 Chromium / Edge 可执行文件。当前 SVG 基准从编辑器现用渲染包独立采集，位于 `test/fixtures/editor-svg.json`，记录参考文件的 SHA256；统一使用 Kity 2.0.5，并等待字体加载结束。重构前 `d49b5df` 的历史基准保留在 `test/fixtures/legacy-svg.json`。同步组合排版后，20 个示例中 `script`、`sqrt`、`sum-int`、`symbol-other` 四页与历史基准不同，当前结果与编辑器一致。采集环境为 Windows Chromium；更换平台时需复核字体度量差异。
+
+在 PowerShell 中验证 Chromium 86：
+
+```powershell
+$env:BROWSER_EXECUTABLE = 'C:\path\to\chromium86\chrome.exe'
+npm run build
+npm run test:compat
+```
+
+兼容测试依赖同级编辑器仓库，可使用 `EDITOR_ROOT` 指定其他路径。测试会检查浏览器实际版本，修改 User-Agent 不会通过版本校验。
 
 ## 版权与许可
 
