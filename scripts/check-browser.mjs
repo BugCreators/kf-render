@@ -4,12 +4,28 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
-import { chromium } from 'playwright';
+import { launchBrowser } from './browser.mjs';
 
 const fixtures = JSON.parse(
   await readFile(new URL('../test/fixtures/editor-svg.json', import.meta.url), 'utf8'),
 );
 const root = resolve('dist');
+const sourceRoot = resolve('.');
+const reference =
+  process.env.COMPARE_EDITOR_REFERENCE === '1'
+    ? await readFile(
+        resolve(
+          process.env.EDITOR_ROOT ?? '../kityformula-editor',
+          'public/lib/kity-formula-render.all.js',
+        ),
+      )
+    : undefined;
+if (reference)
+  assert.equal(
+    createHash('sha256').update(reference).digest('hex'),
+    fixtures.sha256,
+    'Editor reference changed',
+  );
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -19,6 +35,31 @@ const types = {
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
+    if (reference && url.pathname.startsWith('/reference/')) {
+      const relative = decodeURIComponent(url.pathname.slice('/reference/'.length));
+      response.setHeader('Content-Type', types[extname(relative)] ?? 'application/octet-stream');
+      if (relative === 'renderer.js') {
+        response.end(reference);
+      } else if (relative === 'src/demo/bootstrap.js') {
+        response.end(
+          'export function loadRenderer() { return Promise.resolve({ kf: window.kf, kity: window.kity, resourcePath: new URL("/nested/resource/", location.href).href }); }',
+        );
+      } else {
+        const file = resolve(sourceRoot, relative);
+        if (!file.startsWith(sourceRoot + sep)) throw new Error('Invalid reference path');
+        let content = await readFile(file);
+        if (relative.endsWith('.html')) {
+          content = content
+            .toString()
+            .replace(
+              '<script type="module"',
+              '<script src="/nested/lib/kitygraph.all.js"></script><script src="/reference/renderer.js"></script><script type="module"',
+            );
+        }
+        response.end(content);
+      }
+      return;
+    }
     const file = resolve(root, '.' + decodeURIComponent(url.pathname).replace(/^\/nested\//, '/'));
     if (!file.startsWith(root + sep)) throw new Error('Invalid path');
     response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
@@ -32,11 +73,32 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
-try {
-  browser = await chromium.launch({
-    headless: true,
-    ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}),
+
+async function snapshot(page) {
+  await page.waitForFunction(() => document.querySelector('#container svg text'));
+  await page.evaluate(() => document.fonts.ready);
+  return page.evaluate(() => {
+    const svg = document.querySelector('#container svg');
+    const box = svg.getBBox();
+    return {
+      box: [box.x, box.y, box.width, box.height].map((value) => Math.round(value * 100) / 100),
+      shapes: [
+        ...svg.querySelectorAll('text,path,rect,line,polygon,polyline,ellipse,circle,g'),
+      ].map((node) => ({
+        tag: node.tagName,
+        attrs: Object.fromEntries(
+          [...node.attributes]
+            .filter((attribute) => !['id', 'style'].includes(attribute.name))
+            .map((attribute) => [attribute.name, attribute.value]),
+        ),
+        text: node.tagName === 'text' ? node.textContent : undefined,
+      })),
+    };
   });
+}
+
+try {
+  browser = await launchBrowser();
   for (const [url, fixture] of Object.entries(fixtures.pages)) {
     const page = await browser.newPage();
     const errors = [];
@@ -45,32 +107,18 @@ try {
       if (response.status() >= 400) errors.push(response.url());
     });
     await page.goto(origin + '/nested/' + url);
-    await page.waitForFunction(() => document.querySelector('#container svg text'));
-    await page.evaluate(() => document.fonts.ready);
-    const snapshot = await page.evaluate(() => {
-      const svg = document.querySelector('#container svg');
-      const box = svg.getBBox();
-      return {
-        box: [box.x, box.y, box.width, box.height].map((value) => Math.round(value * 100) / 100),
-        shapes: [
-          ...svg.querySelectorAll('text,path,rect,line,polygon,polyline,ellipse,circle,g'),
-        ].map((node) => ({
-          tag: node.tagName,
-          attrs: Object.fromEntries(
-            [...node.attributes]
-              .filter((attribute) => !['id', 'style'].includes(attribute.name))
-              .map((attribute) => [attribute.name, attribute.value]),
-          ),
-          text: node.tagName === 'text' ? node.textContent : undefined,
-        })),
-      };
-    });
+    const actual = await snapshot(page);
+    if (reference) {
+      await page.goto(origin + '/reference/' + url);
+      assert.deepEqual(actual, await snapshot(page), url + ': same-engine editor reference');
+    } else {
+      assert.equal(
+        createHash('sha256').update(JSON.stringify(actual)).digest('hex'),
+        fixture.sha256,
+        url,
+      );
+    }
     assert.deepEqual(errors, [], url);
-    assert.equal(
-      createHash('sha256').update(JSON.stringify(snapshot)).digest('hex'),
-      fixture.sha256,
-      url,
-    );
     console.log('PASS editor SVG: ' + url);
     await page.close();
   }

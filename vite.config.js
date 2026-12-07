@@ -8,8 +8,10 @@ function pages(directory) {
 }
 export default defineConfig(({ mode }) => ({
   base: './',
-  build:
-    mode === 'library'
+  build: {
+    target: 'chrome86',
+    cssTarget: 'chrome86',
+    ...(mode === 'library'
       ? {
           copyPublicDir: false,
           emptyOutDir: false,
@@ -33,5 +35,6 @@ export default defineConfig(({ mode }) => ({
             ],
           },
         }
-      : { rolldownOptions: { input: ['index.html', ...pages('examples')] } },
+      : { rolldownOptions: { input: ['index.html', ...pages('examples')] } }),
+  },
 }));

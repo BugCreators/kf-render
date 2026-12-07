@@ -7,7 +7,7 @@ import kity from './kity.js';
 export default function createClass(name, definition) {
   const { constructor, ...members } = definition;
   const Class = kity.createClass(name, members);
-  if (Object.hasOwn(definition, 'constructor')) {
+  if (Object.prototype.hasOwnProperty.call(definition, 'constructor')) {
     Object.assign(constructor, {
       __KityClassName: name,
       __KityBaseClass: Class.__KityBaseClass,

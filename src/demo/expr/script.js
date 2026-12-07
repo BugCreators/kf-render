@@ -1,6 +1,7 @@
-import { kf, kity, resourcePath } from '../bootstrap.js';
+import { loadRenderer } from '../bootstrap.js';
 
 async function start() {
+  const { kf, kity, resourcePath } = await loadRenderer();
   await kf.ResourceManager.ready(
     function (Formula) {
       var formula = new Formula(document.getElementById('container'));

@@ -3,8 +3,8 @@ import process from 'node:process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
-import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { launchBrowser } from './browser.mjs';
 
 // Keep the editor's installed renderer untouched and substitute each build over HTTP.
 const editorRoot = resolve(process.env.EDITOR_ROOT ?? '../kityformula-editor');
@@ -173,10 +173,7 @@ async function snapshot(page) {
 }
 
 try {
-  browser = await chromium.launch({
-    headless: true,
-    ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}),
-  });
+  browser = await launchBrowser();
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
