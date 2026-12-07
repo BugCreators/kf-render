@@ -1,22 +1,15 @@
+import createClass from '../../../create-class.js';
 /**
  * 下标表达式
  */
 
-define( function ( require ) {
+import script from '../script.js';
 
-    var kity = require( "kity" );
+export default createClass('SubscriptExpression', {
+  base: script,
+  constructor: function (operand, subscript) {
+    script.__KityConstructor.call(this, operand, null, subscript);
 
-    return kity.createClass( 'SubscriptExpression', {
-
-        base: require( "expression/compound-exp/script" ),
-
-        constructor: function ( operand, subscript ) {
-
-            this.callBase( operand, null, subscript );
-
-            this.setFlag( "Subscript" );
-
-        }
-    } );
-
-} );
+    this.setFlag('Subscript');
+  },
+});

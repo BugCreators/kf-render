@@ -1,130 +1,111 @@
+import createClass from '../create-class.js';
 /*!
  * 输出转换器，提供输出支持
  */
 
-define( function ( require ) {
+import canvg from '../vendor/canvg.js';
 
-    var kity = require( "kity" ),
-        canvg = require( "base/canvg" );
+export default createClass('Output', {
+  constructor: function (formula) {
+    this.formula = formula;
+  },
+  toJPG: function (cb) {
+    toImage(this.formula, 'image/jpeg', cb);
+  },
+  toPNG: function (cb) {
+    toImage(this.formula, 'image/png', cb);
+  },
+});
 
-    return kity.createClass( "Output", {
+function toImage(formula, type, cb) {
+  var rectSpace = formula.container.getRenderBox();
 
-        constructor: function ( formula ) {
-            this.formula = formula;
-        },
+  return getBase64DataURL(
+    formula.node.ownerDocument,
+    {
+      width: rectSpace.width,
+      height: rectSpace.height,
+      content: getSVGContent(formula.node),
+    },
+    type,
+    cb,
+  );
+}
 
-        toJPG: function ( cb ) {
+function getBase64DataURL(doc, data, type, cb) {
+  var canvas = null,
+    args = arguments,
+    ctx = null;
 
-            toImage( this.formula, 'image/jpeg', cb );
+  if (!isChromeCore()) {
+    drawToCanvas.apply(null, args);
+  } else {
+    canvas = getImageCanvas(doc, data.width, data.height, type);
+    ctx = canvas.getContext('2d');
 
-        },
+    var image = new Image();
 
-        toPNG: function ( cb ) {
-            toImage( this.formula, 'image/png', cb );
-        }
+    image.onload = function () {
+      try {
+        ctx.drawImage(image, 0, 0);
+        cb(canvas.toDataURL(type));
+      } catch {
+        drawToCanvas.apply(null, args);
+      }
+    };
 
-    } );
+    image.src = getSVGDataURL(data.content);
+  }
+}
 
-    function toImage ( formula, type, cb ) {
+function getSVGContent(svgNode) {
+  var tmp = svgNode.ownerDocument.createElement('div'),
+    start = [
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="',
+      svgNode.getAttribute('width'),
+      '" height="',
+      svgNode.getAttribute('height'),
+      '">',
+    ];
 
-        var rectSpace = formula.container.getRenderBox();
+  tmp.appendChild(svgNode.cloneNode(true));
 
-        return getBase64DataURL( formula.node.ownerDocument, {
-            width: rectSpace.width,
-            height: rectSpace.height,
-            content: getSVGContent( formula.node )
-        }, type, cb );
+  return tmp.innerHTML.replace(/<svg[^>]+?>/i, start.join('')).replace(/&nbsp;/g, '');
+}
 
-    }
+function getSVGDataURL(data) {
+  return 'data:image/svg+xml;base64,' + window.btoa(unescape(encodeURIComponent(data)));
+}
 
-    function getBase64DataURL ( doc, data, type, cb ) {
+function getImageCanvas(doc, width, height, type) {
+  var canvas = doc.createElement('canvas'),
+    ctx = canvas.getContext('2d');
 
-        var canvas = null,
-            args = arguments,
-            ctx = null;
+  canvas.width = width;
+  canvas.height = height;
 
-        if ( !isChromeCore() ) {
-            drawToCanvas.apply( null, args );
-        } else {
+  if (type !== 'image/png') {
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 
-            canvas = getImageCanvas( doc, data.width, data.height, type );
-            ctx = canvas.getContext( "2d" );
+  return canvas;
+}
 
-            var image = new Image();
+function drawToCanvas(doc, data, type, cb) {
+  var canvas = getImageCanvas(doc, data.width, data.height, type);
 
-            image.onload = function () {
+  canvas.style.cssText = 'position: absolute; top: 0; left: 100000px; z-index: -1;';
 
-                try {
-                    ctx.drawImage( image, 0, 0 );
-                    cb( canvas.toDataURL( type ) );
-                } catch ( e ) {
-                    drawToCanvas.apply( null, args );
-                }
+  doc.body.appendChild(canvas);
+  canvg(canvas, data.content);
+  doc.body.removeChild(canvas);
 
-            };
+  window.setTimeout(function () {
+    cb(canvas.toDataURL(type));
+  }, 50);
+}
 
-            image.src = getSVGDataURL( data.content );
-
-        }
-
-    }
-
-    function getSVGContent ( svgNode ) {
-
-        var tmp = svgNode.ownerDocument.createElement( "div" ),
-            start = [
-                '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="',
-                svgNode.getAttribute( "width" ),
-                '" height="',
-                svgNode.getAttribute( "height" ),
-                '">'
-            ];
-
-        tmp.appendChild( svgNode.cloneNode( true ) );
-
-        return tmp.innerHTML.replace( /<svg[^>]+?>/i, start.join( "" ) ).replace( /&nbsp;/g, '' );
-
-    }
-
-    function getSVGDataURL ( data ) {
-        return "data:image/svg+xml;base64," + window.btoa(unescape(encodeURIComponent( data ) ) );
-    }
-
-    function getImageCanvas ( doc, width, height, type ) {
-
-        var canvas = doc.createElement( "canvas" ),
-            ctx = canvas.getContext( "2d" );
-
-        canvas.width = width;
-        canvas.height = height;
-
-        if ( type !== "image/png" ) {
-            ctx.fillStyle = "white";
-            ctx.fillRect( 0, 0, canvas.width, canvas.height );
-        }
-
-        return canvas;
-
-    }
-
-    function drawToCanvas ( doc, data, type, cb ) {
-
-        var canvas = getImageCanvas( doc, data.width, data.height, type );
-
-        canvas.style.cssText = 'position: absolute; top: 0; left: 100000px; z-index: -1;';
-
-        doc.body.appendChild( canvas );
-        canvg( canvas, data.content );
-        doc.body.removeChild( canvas );
-
-        window.setTimeout( function () {
-            cb( canvas.toDataURL( type ) );
-        }, 50 );
-
-    }
-
-    function isChromeCore () {
-        return window.navigator.userAgent.indexOf( "Chrome" ) !== -1;
-    }
-
-} );
+function isChromeCore() {
+  return window.navigator.userAgent.indexOf('Chrome') !== -1;
+}

@@ -2,36 +2,28 @@
  * 字体管理器
  */
 
-define( function ( require ) {
+import kity from '../kity.js';
+import config from '../sysconf.js';
 
-    var FONT_LIST = {},
-        kity = require( "kity" ),
-        CONF = require( "sysconf" ).font.list;
+var FONT_LIST = {},
+  CONF = config.font.list;
 
-    // init
-    ( function () {
+// init
+(function () {
+  kity.Utils.each(CONF, function (fontData) {
+    FONT_LIST[fontData.meta.fontFamily] = fontData;
+  });
+})();
 
-        kity.Utils.each( CONF, function ( fontData ) {
-            FONT_LIST[ fontData.meta.fontFamily ] = fontData;
-        } );
+export default {
+  getFontList: function () {
+    return FONT_LIST;
+  },
 
-    } )();
-
-    return {
-
-        getFontList: function () {
-            return FONT_LIST;
-        },
-
-        getCharacterValue: function ( key, fontFamily ) {
-
-            if ( !FONT_LIST[ fontFamily ] ) {
-                return null;
-            }
-            return FONT_LIST[ fontFamily ].map[ key ] || null;
-
-        }
-
-    };
-
-} );
+  getCharacterValue: function (key, fontFamily) {
+    if (!FONT_LIST[fontFamily]) {
+      return null;
+    }
+    return FONT_LIST[fontFamily].map[key] || null;
+  },
+};

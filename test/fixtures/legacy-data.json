@@ -1,0 +1,16 @@
+{
+  "reference": "d49b5df8c616fc1d0ee3571507e2f5cfab3cae8c",
+  "modules": {
+    "def/gtype": "678766ca9c335f08892c5711bbee9b15626b7da4fd400e43aa963ee6369df665",
+    "def/script-type": "1e3d635f37c55e075a20a59d5f0cd70ed973e7780dc4dc3c1d1d41e938e03aac",
+    "char/char-list": "5c12b525d2d69ceda381c12fd6ffbb879d44d51900d312f0bde7348c16775929",
+    "char/conf": "f7f0acd65e89a34db9d33556eb57e7500069a981db21ba9266c9df31d9d842f4",
+    "font/checker-tpl": "cb8c31d821e365c7965d3309c74d44722a4e49d917fa8de189e95f3b0483f8bf",
+    "font/map/kf-ams-main": "768ad743347b9741c26797ac71dcc9e8eec1b0eb01f1b0cf3a75dc2666e23788",
+    "font/map/kf-ams-cal": "1265d2028088d81435911f5b7e4eb64dc2bf756b21066828811ba10622d78f6d",
+    "font/map/kf-ams-frak": "efabcf0cb93925a645d1c1333bbc0e3fc91346f7fd04a6d7f0f3c5979ef58fb5",
+    "font/map/kf-ams-bb": "03a95fff9b5bc8065ccbeee49e767aa9da1c7f6e26167ef1b9ca4ee60dde0947",
+    "font/map/kf-ams-roman": "95c231b6b6c7568cd7bc84bf863db3e4949e500fb021e9464ec17c5a4feccdb5",
+    "sysconf": "b93195c87697ac9e17da89af1710063edc68aec4c27e8dfd484950000ad60992"
+  }
+}

@@ -1,112 +1,82 @@
+import createClass from '../create-class.js';
 /**
  * 复合表达式
  * @abstract
  */
 
-define( function ( require ) {
+import kity from '../kity.js';
+import GTYPE from '../def/gtype.js';
+import Expression from './expression.js';
 
-    var kity = require( "kity" ),
+export default createClass('CompoundExpression', {
+  base: Expression,
+  constructor: function () {
+    Expression.__KityConstructor.call(this);
 
-        GTYPE = require( "def/gtype" ),
+    this.type = GTYPE.COMPOUND_EXP;
 
-        Expression = require( "expression/expression" );
+    this.operands = [];
+    this.operator = null;
 
-    return kity.createClass( 'CompoundExpression', {
+    this.operatorBox = new kity.Group();
+    this.operatorBox.setAttr('data-type', 'kf-editor-exp-op-box');
 
-        base: require( "expression/expression" ),
+    this.operandBox = new kity.Group();
+    this.operandBox.setAttr('data-type', 'kf-editor-exp-operand-box');
 
-        constructor: function () {
+    this.setChildren(0, this.operatorBox);
+    this.setChildren(1, this.operandBox);
+  },
+  setOperator: function (operator) {
+    if (operator === undefined) {
+      return this;
+    }
 
-            this.callBase();
+    if (this.operator) {
+      this.operator.remove();
+    }
 
-            this.type = GTYPE.COMPOUND_EXP;
+    this.operatorBox.addShape(operator);
 
-            this.operands = [];
-            this.operator = null;
+    this.operator = operator;
 
-            this.operatorBox = new kity.Group();
-            this.operatorBox.setAttr( "data-type", "kf-editor-exp-op-box" );
+    this.operator.setParentExpression(this);
 
-            this.operandBox = new kity.Group();
-            this.operandBox.setAttr( "data-type", "kf-editor-exp-operand-box" );
+    // 表达式关联到操作符
+    operator.expression = this;
 
-            this.setChildren( 0, this.operatorBox );
-            this.setChildren( 1, this.operandBox );
+    return this;
+  },
+  getOperator: function () {
+    return this.operator;
+  },
+  setOperand: function (operand, index, isWrap) {
+    // 不包装操作数
+    if (isWrap === false) {
+      this.operands[index] = operand;
+      return this;
+    }
 
-        },
+    operand = Expression.wrap(operand);
 
-        // 操作符存储在第1位置
-        setOperator: function ( operator ) {
+    if (this.operands[index]) {
+      this.operands[index].remove();
+    }
 
-            if ( operator === undefined ) {
-                return this;
-            }
+    this.operands[index] = operand;
 
-            if ( this.operator ) {
-                this.operator.remove();
-            }
+    this.operandBox.addShape(operand);
 
-            this.operatorBox.addShape( operator );
-
-            this.operator = operator;
-
-            this.operator.setParentExpression( this );
-
-            // 表达式关联到操作符
-            operator.expression = this;
-
-            return this;
-
-        },
-
-        getOperator: function () {
-
-            return this.operator;
-
-        },
-
-        // 操作数存储位置是从1开始
-        setOperand: function ( operand, index, isWrap ) {
-
-            // 不包装操作数
-            if ( isWrap === false ) {
-                this.operands[ index ] = operand;
-                return this;
-            }
-
-            operand = Expression.wrap( operand );
-
-            if ( this.operands[ index ] ) {
-                this.operands[ index ].remove();
-            }
-
-            this.operands[ index ] = operand;
-
-            this.operandBox.addShape( operand );
-
-            return this;
-
-        },
-
-        getOperand: function ( index ) {
-
-            return this.operands[ index ];
-
-        },
-
-        getOperands: function () {
-
-            return this.operands;
-
-        },
-
-        addedCall: function () {
-
-            this.operator.applyOperand.apply( this.operator, this.operands );
-            return this;
-
-        }
-
-    } );
-
-} );
+    return this;
+  },
+  getOperand: function (index) {
+    return this.operands[index];
+  },
+  getOperands: function () {
+    return this.operands;
+  },
+  addedCall: function () {
+    this.operator.applyOperand.apply(this.operator, this.operands);
+    return this;
+  },
+});

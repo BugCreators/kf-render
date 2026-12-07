@@ -2,45 +2,39 @@
  * 工厂方法，创建兼容各浏览器的text实现
  */
 
-define( function ( require ) {
+import kity from '../kity.js';
 
-    var kity = require( "kity" ),
-        divNode = document.createElement( "div" ),
-        NAMESPACE = "http://www.w3.org/XML/1998/namespace";
+var divNode = document.createElement('div'),
+  NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
 
-    function createText ( content ) {
+function createText(content) {
+  var text = new kity.Text();
 
-        var text = new kity.Text();
-
-        // Non-IE
-        if ( "innerHTML" in text.node ) {
-            text.node.setAttributeNS( NAMESPACE, "xml:space", "preserve" );
-        } else {
-            if ( content.indexOf( " " ) != -1 ) {
-                content = convertContent( content );
-            }
-        }
-
-        text.setContent( content );
-
-        return text;
-
+  // Non-IE
+  if ('innerHTML' in text.node) {
+    text.node.setAttributeNS(NAMESPACE, 'xml:space', 'preserve');
+  } else {
+    if (content.indexOf(' ') != -1) {
+      content = convertContent(content);
     }
+  }
 
-    /**
-     * 构建节点来转换内容
-     */
-    function convertContent ( content ) {
-        divNode.innerHTML = '<svg><text gg="asfdas">' + content.replace( /\s/gi, "&nbsp;" ) + '</text></svg>';
-        return divNode.firstChild.firstChild.textContent;
-    }
+  text.setContent(content);
 
-    return {
-        create: function ( content ) {
+  return text;
+}
 
-            return createText( content );
+/**
+ * 构建节点来转换内容
+ */
+function convertContent(content) {
+  divNode.innerHTML =
+    '<svg><text gg="asfdas">' + content.replace(/\s/gi, '&nbsp;') + '</text></svg>';
+  return divNode.firstChild.firstChild.textContent;
+}
 
-        }
-    };
-
-} );
+export default {
+  create: function (content) {
+    return createText(content);
+  },
+};

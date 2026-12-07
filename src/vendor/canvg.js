@@ -3,7 +3,9 @@
  * canvg官网： https://code.google.com/p/canvg/
  */
 
-define( function ( require ) {
+let canvg;
+(function () {
+
 
     /**
      * A class to parse color values
@@ -930,7 +932,7 @@ define( function ( require ) {
         //		 scaleHeight: int => scales vertically to height
         //		 renderCallback: function => will call the function after the first render is completed
         //		 forceRedraw: function => will call the function on every frame, if it returns true, will redraw
-        this.canvg = function (target, s, opts) {
+        canvg = function (target, s, opts) {
             // no parameters
             if (target == null && s == null && opts == null) {
                 var svgTags = document.getElementsByTagName('svg');
@@ -3748,7 +3750,6 @@ define( function ( require ) {
         }
     }
 
-    return canvg;
-
-
-} );
+    
+})();
+export default canvg;

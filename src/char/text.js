@@ -1,107 +1,87 @@
+import createClass from '../create-class.js';
 /**
  * 文本
  */
 
-define( function ( require ) {
+import kity from '../kity.js';
+import config from '../sysconf.js';
+import FontManager from '../font/manager.js';
+import TextFactory from './text-factory.js';
+import signgroup from '../signgroup.js';
 
-    var kity = require( "kity" ),
-        FONT_CONF = require( "sysconf" ).font,
-        FontManager = require( "font/manager" ),
-        TextFactory = require( "char/text-factory" );
+var FONT_CONF = config.font;
 
-    return kity.createClass( 'Text', {
+export default createClass('Text', {
+  base: signgroup,
+  constructor: function (content, fontFamily) {
+    signgroup.__KityConstructor.call(this);
 
-        base: require( "signgroup" ),
+    this.fontFamily = fontFamily;
+    this.fontSize = 50;
+    this.content = content || '';
 
-        constructor: function ( content, fontFamily ) {
+    // 移除多余的节点
+    this.box.remove();
 
-            this.callBase();
+    this.translationContent = this.translation(this.content);
 
-            this.fontFamily = fontFamily;
-            this.fontSize = 50;
-            this.content = content || "";
+    this.contentShape = new kity.Group();
+    this.contentNode = this.createContent();
+    this.contentShape.addShape(this.contentNode);
 
-            // 移除多余的节点
-            this.box.remove();
+    this.addShape(this.contentShape);
+  },
+  createContent: function () {
+    var contentNode = TextFactory.create(this.translationContent);
 
-            this.translationContent = this.translation( this.content );
+    contentNode.setAttr({
+      'font-family': this.fontFamily,
+      'font-size': 50,
+      x: 0,
+      y: FONT_CONF.offset,
+    });
 
-            this.contentShape = new kity.Group();
-            this.contentNode = this.createContent();
-            this.contentShape.addShape( this.contentNode );
+    return contentNode;
+  },
+  setFamily: function (fontFamily) {
+    this.fontFamily = fontFamily;
+    this.contentNode.setAttr('font-family', fontFamily);
+  },
+  setFontSize: function (fontSize) {
+    this.fontSize = fontSize;
+    this.contentNode.setAttr('font-size', fontSize + 'px');
+    this.contentNode.setAttr('y', (fontSize / 50) * FONT_CONF.offset);
+  },
+  getBaseHeight: function () {
+    var chars = this.contentShape.getItems(),
+      currentChar = null,
+      index = 0,
+      height = 0;
 
-            this.addShape( this.contentShape );
+    while ((currentChar = chars[index])) {
+      height = Math.max(height, currentChar.getHeight());
+      index++;
+    }
 
-        },
+    return height;
+  },
+  translation: function (content) {
+    var fontFamily = this.fontFamily;
 
-        createContent: function () {
+    // 首先特殊处理掉两个相连的"`"符号
+    return content.replace(/``/g, '\u201c').replace(/\\([a-zA-Z,]+)\\/g, function (match, input) {
+      if (input === ',') {
+        return ' ';
+      }
 
-            var contentNode = TextFactory.create( this.translationContent );
+      var data = FontManager.getCharacterValue(input, fontFamily);
 
-            contentNode.setAttr( {
-                "font-family": this.fontFamily,
-                "font-size": 50,
-                x: 0,
-                y: FONT_CONF.offset
-            } );
+      if (!data) {
+        console.error('missing code: ' + input);
+        return '';
+      }
 
-            return contentNode;
-
-        },
-
-        setFamily: function ( fontFamily ) {
-            this.fontFamily = fontFamily;
-            this.contentNode.setAttr( "font-family", fontFamily );
-        },
-
-        setFontSize: function ( fontSize ) {
-            this.fontSize = fontSize;
-            this.contentNode.setAttr( "font-size", fontSize + "px" );
-            this.contentNode.setAttr( "y", fontSize / 50 * FONT_CONF.offset );
-        },
-
-        getBaseHeight: function () {
-
-            var chars = this.contentShape.getItems(),
-                currentChar = null,
-                index = 0,
-                height = 0;
-
-            while ( currentChar = chars[ index ] ) {
-
-                height = Math.max( height, currentChar.getHeight() );
-                index++;
-
-            }
-
-            return height;
-
-        },
-
-        translation: function ( content ) {
-
-            var fontFamily = this.fontFamily;
-
-            // 首先特殊处理掉两个相连的"`"符号
-            return content.replace( /``/g, "\u201c" ).replace( /\\([a-zA-Z,]+)\\/g, function ( match, input ) {
-
-                if ( input === "," ) {
-                    return " ";
-                }
-
-                var data = FontManager.getCharacterValue( input, fontFamily );
-
-                if ( !data ) {
-                    console.error( "missing code: " + input );
-                    return '';
-                }
-
-                return data;
-
-            } );
-
-        }
-
-    } );
-
-} );
+      return data;
+    });
+  },
+});

@@ -1,56 +1,38 @@
+import createClass from '../../create-class.js';
 /**
  * 函数表达式
  */
 
-define( function ( require ) {
+import config from '../../sysconf.js';
+import FunctionOperator from '../../operator/func.js';
+import compound from '../compound.js';
 
-    var kity = require( "kity" ),
-        FUNC_CONF = require( "sysconf" ).func,
-        FunctionOperator = require( "operator/func" );
+var FUNC_CONF = config.func;
 
-    return kity.createClass( 'FunctionExpression', {
+export default createClass('FunctionExpression', {
+  base: compound,
+  constructor: function (funcName, expr, sup, sub) {
+    compound.__KityConstructor.call(this);
 
-        base: require( "expression/compound" ),
+    this.setFlag('Func');
+    this.funcName = funcName;
 
-        /**
-         * function表达式构造函数
-         * @param funcName function名称
-         * @param expr 函数表达式
-         * @param sup 上标
-         * @param sub 下标
-         */
-        constructor: function ( funcName, expr, sup, sub ) {
+    this.setOperator(new FunctionOperator(funcName));
 
-            this.callBase();
-
-            this.setFlag( "Func" );
-            this.funcName = funcName;
-
-            this.setOperator( new FunctionOperator( funcName ) );
-
-            this.setExpr( expr );
-            this.setSuperscript( sup );
-            this.setSubscript( sub );
-
-        },
-
-        // 当前函数应用的script位置是否是在侧面
-        isSideScript: function () {
-            return !FUNC_CONF[ 'ud-script' ][ this.funcName ];
-        },
-
-        setExpr: function ( expr ) {
-            return this.setOperand( expr, 0 );
-        },
-
-        setSuperscript: function ( sub ) {
-            return this.setOperand( sub, 1 );
-        },
-
-        setSubscript: function ( sub ) {
-            return this.setOperand( sub, 2 );
-        }
-
-    } );
-
-} );
+    this.setExpr(expr);
+    this.setSuperscript(sup);
+    this.setSubscript(sub);
+  },
+  isSideScript: function () {
+    return !FUNC_CONF['ud-script'][this.funcName];
+  },
+  setExpr: function (expr) {
+    return this.setOperand(expr, 0);
+  },
+  setSuperscript: function (sub) {
+    return this.setOperand(sub, 1);
+  },
+  setSubscript: function (sub) {
+    return this.setOperand(sub, 2);
+  },
+});

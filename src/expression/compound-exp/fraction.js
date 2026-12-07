@@ -1,39 +1,28 @@
+import createClass from '../../create-class.js';
 /**
  * 分数表达式
  */
 
-define( function ( require ) {
+import FractionOperator from '../../operator/fraction.js';
+import binary from './binary.js';
 
-    var kity = require( "kity" ),
-        FractionOperator = require( "operator/fraction" );
+export default createClass('FractionExpression', {
+  base: binary,
+  constructor: function (upOperand, downOperand) {
+    binary.__KityConstructor.call(this, upOperand, downOperand);
 
-    return kity.createClass( 'FractionExpression', {
+    this.setFlag('Fraction');
 
-        base: require( "expression/compound-exp/binary" ),
-
-        constructor: function ( upOperand, downOperand ) {
-
-            this.callBase( upOperand, downOperand );
-
-            this.setFlag( "Fraction" );
-
-            this.setOperator( new FractionOperator() );
-
-        },
-
-        /*------- 重写分数结构的baseline和mealine计算方式 */
-        getBaseline: function ( refer ) {
-            var downOperand = this.getOperand( 1 ),
-                rectBox = downOperand.getRenderBox( refer );
-            return rectBox.y + downOperand.getBaselineProportion() * rectBox.height;
-        },
-
-        getMeanline: function ( refer ) {
-            var upOperand = this.getOperand( 0 ),
-                rectBox = upOperand.getRenderBox( refer );
-            return upOperand.getMeanlineProportion() * rectBox.height;
-        }
-
-    } );
-
-} );
+    this.setOperator(new FractionOperator());
+  },
+  getBaseline: function (refer) {
+    var downOperand = this.getOperand(1),
+      rectBox = downOperand.getRenderBox(refer);
+    return rectBox.y + downOperand.getBaselineProportion() * rectBox.height;
+  },
+  getMeanline: function (refer) {
+    var upOperand = this.getOperand(0),
+      rectBox = upOperand.getRenderBox(refer);
+    return upOperand.getMeanlineProportion() * rectBox.height;
+  },
+});

@@ -1,47 +1,30 @@
+import createClass from '../../create-class.js';
 /**
  * 求和表达式
  */
 
-define( function ( require ) {
+import SummationOperator from '../../operator/summation.js';
+import compound from '../compound.js';
 
-    var kity = require( "kity" ),
-        SummationOperator = require( "operator/summation" );
+export default createClass('SummationExpression', {
+  base: compound,
+  constructor: function (expr, superscript, subscript) {
+    compound.__KityConstructor.call(this);
+    this.setFlag('Summation');
 
-    return kity.createClass( 'SummationExpression', {
+    this.setOperator(new SummationOperator());
 
-        base: require( "expression/compound" ),
-
-        /**
-         * 构造求和表达式
-         * @param expr 求和表达式
-         * @param upOperand 上标
-         * @param downOperand 下标
-         */
-        constructor: function ( expr, superscript, subscript ) {
-
-            this.callBase();
-            this.setFlag( "Summation" );
-
-            this.setOperator( new SummationOperator() );
-
-            this.setExpr( expr );
-            this.setSuperscript( superscript );
-            this.setSubscript( subscript );
-
-        },
-
-        setExpr: function ( expr ) {
-            this.setOperand( expr, 0 );
-        },
-
-        setSuperscript: function ( sup ) {
-            this.setOperand( sup, 1 );
-        },
-
-        setSubscript: function ( sub ) {
-            this.setOperand( sub, 2 );
-        }
-
-    } );
-
-} );
+    this.setExpr(expr);
+    this.setSuperscript(superscript);
+    this.setSubscript(subscript);
+  },
+  setExpr: function (expr) {
+    this.setOperand(expr, 0);
+  },
+  setSuperscript: function (sup) {
+    this.setOperand(sup, 1);
+  },
+  setSubscript: function (sub) {
+    this.setOperand(sub, 2);
+  },
+});

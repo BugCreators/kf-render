@@ -1,62 +1,41 @@
+import createClass from '../../create-class.js';
 /**
  * 积分表达式
  */
 
-define( function ( require ) {
+import IntegrationOperator from '../../operator/integration.js';
+import compound from '../compound.js';
 
-    var kity = require( "kity" ),
+var IntegrationExpression = createClass('IntegrationExpression', {
+  base: compound,
+  constructor: function (integrand, superscript, subscript) {
+    compound.__KityConstructor.call(this);
 
-        IntegrationOperator = require( "operator/integration"),
+    this.setFlag('Integration');
 
-        IntegrationExpression = kity.createClass( 'IntegrationExpression', {
+    this.setOperator(new IntegrationOperator());
 
-            base: require( "expression/compound" ),
+    this.setIntegrand(integrand);
+    this.setSuperscript(superscript);
+    this.setSubscript(subscript);
+  },
+  setType: function (type) {
+    this.getOperator().setType(type);
+    return this;
+  },
+  resetType: function () {
+    this.getOperator().resetType();
+    return this;
+  },
+  setIntegrand: function (integrand) {
+    this.setOperand(integrand, 0);
+  },
+  setSuperscript: function (sup) {
+    this.setOperand(sup, 1);
+  },
+  setSubscript: function (sub) {
+    this.setOperand(sub, 2);
+  },
+});
 
-            /**
-             * 构造积分表达式
-             * @param integrand 被积函数
-             * @param supOperand 上限
-             * @param subOperand 下限
-             */
-            constructor: function ( integrand, superscript, subscript ) {
-
-                this.callBase();
-
-                this.setFlag( "Integration" );
-
-                this.setOperator( new IntegrationOperator() );
-
-                this.setIntegrand( integrand );
-                this.setSuperscript( superscript );
-                this.setSubscript( subscript );
-
-            },
-
-            setType: function ( type ) {
-                this.getOperator().setType( type );
-                return this;
-            },
-
-            resetType: function () {
-                this.getOperator().resetType();
-                return this;
-            },
-
-            setIntegrand: function ( integrand ) {
-                this.setOperand( integrand, 0 );
-            },
-
-            setSuperscript: function ( sup ) {
-                this.setOperand( sup, 1 );
-            },
-
-            setSubscript: function ( sub ) {
-                this.setOperand( sub, 2 );
-            }
-
-        } );
-
-
-    return IntegrationExpression;
-
-} );
+export default IntegrationExpression;

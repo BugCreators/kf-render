@@ -1,53 +1,34 @@
+import createClass from '../../create-class.js';
 /**
  * 自动增长括号表达式
  */
 
-define( function ( require ) {
+import BracketsOperator from '../../operator/brackets.js';
+import compound from '../compound.js';
 
-    var kity = require( "kity" ),
-        BracketsOperator = require( "operator/brackets" );
+export default createClass('BracketsExpression', {
+  base: compound,
+  constructor: function (left, right, exp) {
+    compound.__KityConstructor.call(this);
 
-    return kity.createClass( 'BracketsExpression', {
+    this.setFlag('Brackets');
 
-        base: require( "expression/compound" ),
+    // 参数整理
+    if (arguments.length === 2) {
+      exp = right;
+      right = left;
+    }
 
-        /**
-         * 构造函数调用方式：
-         *  new Constructor( 左括号, 右括号, 表达式 )
-         *  或者
-         *  new Constructor( 括号, 表达式 ), 该构造函数转换成上面的构造函数，是： new Constructor( 括号, 括号, 表达式 )
-         * @param left 左括号
-         * @param right 右括号
-         * @param exp 表达式
-         */
-        constructor: function ( left, right, exp ) {
+    this.leftSymbol = left;
+    this.rightSymbol = right;
 
-            this.callBase();
-
-            this.setFlag( "Brackets" );
-
-            // 参数整理
-            if ( arguments.length === 2 ) {
-                exp = right;
-                right = left;
-            }
-
-            this.leftSymbol = left;
-            this.rightSymbol = right;
-
-            this.setOperator( new BracketsOperator() );
-            this.setOperand( exp, 0 );
-
-        },
-
-        getLeftSymbol: function () {
-            return this.leftSymbol;
-        },
-
-        getRightSymbol: function () {
-            return this.rightSymbol;
-        }
-
-    } );
-
-} );
+    this.setOperator(new BracketsOperator());
+    this.setOperand(exp, 0);
+  },
+  getLeftSymbol: function () {
+    return this.leftSymbol;
+  },
+  getRightSymbol: function () {
+    return this.rightSymbol;
+  },
+});

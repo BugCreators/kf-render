@@ -1,156 +1,77 @@
-/*!
- * 字体安装器
- */
+import createClass from '../create-class.js';
+import FontManager from './manager.js';
+import config from '../sysconf.js';
+import characters from '../char/char-list.js';
+import checker from './checker-tpl.js';
 
-define( function ( require ) {
+const FONT_CONF = config.font;
 
-    var kity = require( "kity" ),
-        FontManager = require( "font/manager" ),
-        $ = require( "jquery" ),
-        FONT_CONF = require( "sysconf" ).font,
-        CHAR_LIST = require( "char/char-list" ),
-        NODE_LIST = [];
-
-    return kity.createClass( "FontInstaller", {
-
-        constructor: function ( doc, resource ) {
-            this.callBase();
-            this.resource = resource || "../src/resource/";
-            this.doc = doc;
-        },
-
-        // 挂载字体
-        mount: function ( callback ) {
-
-            var fontList = FontManager.getFontList(),
-                count = 0,
-                _self = this;
-
-            kity.Utils.each( fontList, function ( fontInfo ) {
-
-                count++;
-
-                fontInfo.meta.src = _self.resource + fontInfo.meta.src;
-
-                _self.createFontStyle( fontInfo );
-
-                preload( _self.doc, fontInfo, function () {
-
-                    count--;
-
-                    if ( count === 0 ) {
-                        complete( _self.doc, callback );
-                    }
-
-                } );
-
-            } );
-
-        },
-
-        createFontStyle: function ( fontInfo ) {
-
-            var stylesheet = this.doc.createElement( "style" ),
-                tpl = '@font-face{\nfont-family: "${fontFamily}";\nsrc: url("${src}");\n}';
-
-            stylesheet.setAttribute( "type", "text/css" );
-            stylesheet.innerHTML = tpl.replace( '${fontFamily}', fontInfo.meta.fontFamily )
-                                       .replace( '${src}', fontInfo.meta.src );
-
-            this.doc.head.appendChild( stylesheet );
-
-        }
-
-    } );
-
-
-    function preload ( doc, fontInfo, callback ) {
-
-        $.get( fontInfo.meta.src, function ( data, state ) {
-
-            if ( state === "success" ) {
-                applyFonts( doc, fontInfo );
-            }
-
-            callback();
-
-        } );
-
+export default createClass('FontInstaller', {
+  constructor: function (doc, resource = 'resource/') {
+    this.doc = doc;
+    this.resource = resource;
+  },
+  mount: async function (callback) {
+    const nodes = [];
+    try {
+      await Promise.all(
+        Object.values(FontManager.getFontList()).map(async (fontInfo) => {
+          const file = fontInfo.meta.src.split('/').pop();
+          const url = new URL(file, new URL(this.resource, this.doc.baseURI)).href;
+          fontInfo.meta.src = url;
+          const style = this.doc.createElement('style');
+          style.textContent =
+            '@font-face { font-family: ' +
+            JSON.stringify(fontInfo.meta.fontFamily) +
+            '; src: url(' +
+            JSON.stringify(url) +
+            ') format("woff"); }';
+          this.doc.head.appendChild(style);
+          nodes.push(style);
+          const loaded = await this.doc.fonts.load(
+            '50px ' + JSON.stringify(fontInfo.meta.fontFamily),
+            characters.join(''),
+          );
+          if (!loaded.length) throw new Error('Font could not be loaded: ' + url);
+        }),
+      );
+      initFontSystemInfo(this.doc);
+      callback?.();
+    } catch (error) {
+      nodes.forEach((node) => node.remove());
+      throw error;
     }
+  },
+});
 
-    function complete ( doc, callback ) {
+function initFontSystemInfo(doc) {
+  var tmpNode = doc.createElement('div');
 
-        window.setTimeout( function () {
-            initFontSystemInfo( doc );
-            removeTmpNode();
-            callback();
-        }, 100 );
+  tmpNode.style.cssText = 'position: absolute; top: 0; left: -100000px;';
+  tmpNode.innerHTML = checker.join('');
 
-    }
+  doc.body.appendChild(tmpNode);
 
-    function applyFonts ( doc, fontInfo ) {
+  var rectBox = tmpNode.getElementsByTagName('text')[0].getBBox();
 
-        var node = document.createElement( "div"),
-            fontFamily = fontInfo.meta.fontFamily;
+  // text实际占用空间
+  FONT_CONF.spaceHeight = rectBox.height;
 
-        node.style.cssText = 'position: absolute; top: -10000px; left: -100000px;';
+  // text顶部空间
+  FONT_CONF.topSpace = -rectBox.y - FONT_CONF.baseline;
+  FONT_CONF.bottomSpace = FONT_CONF.spaceHeight - FONT_CONF.topSpace - FONT_CONF.baseHeight;
 
-        node.style.fontFamily = fontFamily;
-        node.innerHTML = CHAR_LIST.join( "" );
+  // text偏移值
+  FONT_CONF.offset = FONT_CONF.baseline + FONT_CONF.topSpace;
 
-        doc.body.appendChild( node );
-        NODE_LIST.push( node );
+  // baseline比例
+  FONT_CONF.baselinePosition = (FONT_CONF.topSpace + FONT_CONF.baseline) / FONT_CONF.spaceHeight;
+  // meanline比例
+  FONT_CONF.meanlinePosition = (FONT_CONF.topSpace + FONT_CONF.meanline) / FONT_CONF.spaceHeight;
 
-    }
+  // 上下延伸性比例
+  FONT_CONF.ascenderPosition = FONT_CONF.topSpace / FONT_CONF.spaceHeight;
+  FONT_CONF.descenderPosition = (FONT_CONF.topSpace + FONT_CONF.baseHeight) / FONT_CONF.spaceHeight;
 
-    /**
-     * 计算字体系统信息
-     */
-    function initFontSystemInfo ( doc ) {
-
-        var tmpNode = doc.createElement( "div" );
-
-        tmpNode.style.cssText = 'position: absolute; top: 0; left: -100000px;';
-        tmpNode.innerHTML = require( "font/checker-tpl" ).join( "" );
-
-        doc.body.appendChild( tmpNode );
-
-        var rectBox = tmpNode.getElementsByTagName( "text" )[ 0 ].getBBox();
-
-        // text实际占用空间
-        FONT_CONF.spaceHeight = rectBox.height;
-
-        // text顶部空间
-        FONT_CONF.topSpace = -rectBox.y - FONT_CONF.baseline;
-        FONT_CONF.bottomSpace = FONT_CONF.spaceHeight - FONT_CONF.topSpace -  FONT_CONF.baseHeight;
-
-        // text偏移值
-        FONT_CONF.offset = FONT_CONF.baseline + FONT_CONF.topSpace;
-
-        // baseline比例
-        FONT_CONF.baselinePosition = ( FONT_CONF.topSpace + FONT_CONF.baseline ) / FONT_CONF.spaceHeight;
-        // meanline比例
-        FONT_CONF.meanlinePosition = ( FONT_CONF.topSpace + FONT_CONF.meanline ) / FONT_CONF.spaceHeight;
-
-        // 上下延伸性比例
-        FONT_CONF.ascenderPosition = FONT_CONF.topSpace / FONT_CONF.spaceHeight;
-        FONT_CONF.descenderPosition = ( FONT_CONF.topSpace + FONT_CONF.baseHeight ) / FONT_CONF.spaceHeight;
-
-
-        doc.body.removeChild( tmpNode );
-
-    }
-
-    function removeTmpNode () {
-
-        kity.Utils.each( NODE_LIST, function ( node ) {
-
-            node.parentNode.removeChild( node );
-
-        } );
-
-        NODE_LIST = [];
-
-    }
-
-} );
+  doc.body.removeChild(tmpNode);
+}

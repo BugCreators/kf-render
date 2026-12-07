@@ -1,84 +1,68 @@
+import createClass from '../../create-class.js';
 /**
  * 组合表达式
  * 可以组合多个表达式
  */
 
-define( function ( require ) {
+import kity from '../../kity.js';
+import config from '../../sysconf.js';
+import CombinationOperator from '../../operator/combination.js';
+import compound from '../compound.js';
 
-    var kity = require( "kity"),
-        FONT_CONF = require( "sysconf" ).font,
-        CombinationOperator = require( "operator/combination" );
+var FONT_CONF = config.font;
 
-    return kity.createClass( 'CombinationExpression', {
+export default createClass('CombinationExpression', {
+  base: compound,
+  constructor: function () {
+    compound.__KityConstructor.call(this);
 
-        base: require( "expression/compound" ),
+    this.setFlag('Combination');
 
-        constructor: function () {
+    this.setOperator(new CombinationOperator());
 
-            this.callBase();
+    kity.Utils.each(
+      arguments,
+      function (operand, index) {
+        this.setOperand(operand, index);
+      },
+      this,
+    );
+  },
+  getRenderBox: function (refer) {
+    var rectBox = compound.prototype.getRenderBox.call(this, refer);
 
-            this.setFlag( "Combination" );
+    if (this.getOperands().length === 0) {
+      rectBox.height = FONT_CONF.spaceHeight;
+    }
 
-            this.setOperator( new CombinationOperator() );
+    return rectBox;
+  },
+  getBaseline: function (refer) {
+    var maxBaseline = 0,
+      operands = this.getOperands();
 
-            kity.Utils.each( arguments, function ( operand, index ) {
+    if (operands.length === 0) {
+      return compound.prototype.getBaseline.call(this, refer);
+    }
 
-                this.setOperand( operand, index );
+    kity.Utils.each(operands, function (operand) {
+      maxBaseline = Math.max(operand.getBaseline(refer), maxBaseline);
+    });
 
-            }, this );
+    return maxBaseline;
+  },
+  getMeanline: function (refer) {
+    var minMeanline = 10000000,
+      operands = this.getOperands();
 
-        },
+    if (operands.length === 0) {
+      return compound.prototype.getMeanline.call(this, refer);
+    }
 
-        getRenderBox: function ( refer ) {
+    kity.Utils.each(operands, function (operand) {
+      minMeanline = Math.min(operand.getMeanline(refer), minMeanline);
+    });
 
-            var rectBox = this.callBase( refer );
-
-            if ( this.getOperands().length === 0 ) {
-                rectBox.height = FONT_CONF.spaceHeight;
-            }
-
-            return rectBox;
-
-        },
-
-        getBaseline: function ( refer ) {
-
-            var maxBaseline = 0,
-                operands = this.getOperands();
-
-            if ( operands.length === 0 ) {
-                return this.callBase( refer );
-            }
-
-            kity.Utils.each( operands, function ( operand ) {
-
-                maxBaseline = Math.max( operand.getBaseline( refer ), maxBaseline );
-
-            } );
-
-            return maxBaseline;
-
-        },
-
-        getMeanline: function ( refer ) {
-
-            var minMeanline = 10000000,
-                operands = this.getOperands();
-
-            if ( operands.length === 0 ) {
-                return this.callBase( refer );
-            }
-
-            kity.Utils.each( operands, function ( operand ) {
-
-                minMeanline = Math.min( operand.getMeanline( refer ), minMeanline );
-
-            } );
-
-            return minMeanline;
-
-        }
-
-    } );
-
-} );
+    return minMeanline;
+  },
+});

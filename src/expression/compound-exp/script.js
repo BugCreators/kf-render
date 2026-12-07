@@ -1,42 +1,31 @@
+import createClass from '../../create-class.js';
 /**
  * 上标表达式
  */
 
-define( function ( require ) {
+import ScriptOperator from '../../operator/script.js';
+import compound from '../compound.js';
 
-    var kity = require( "kity" ),
-        ScriptOperator = require( "operator/script" );
+export default createClass('ScriptExpression', {
+  base: compound,
+  constructor: function (operand, superscript, subscript) {
+    compound.__KityConstructor.call(this);
 
-    return kity.createClass( 'ScriptExpression', {
+    this.setFlag('Script');
 
-        base: require( "expression/compound" ),
+    this.setOperator(new ScriptOperator());
 
-        constructor: function ( operand, superscript, subscript ) {
-
-            this.callBase();
-
-            this.setFlag( "Script" );
-
-            this.setOperator( new ScriptOperator() );
-
-            this.setOpd( operand );
-            this.setSuperscript( superscript );
-            this.setSubscript( subscript );
-
-        },
-
-        setOpd: function ( operand ) {
-            this.setOperand( operand, 0 );
-        },
-
-        setSuperscript: function ( sup ) {
-            this.setOperand( sup, 1 );
-        },
-
-        setSubscript: function ( sub ) {
-            this.setOperand( sub, 2 );
-        }
-
-    } );
-
-} );
+    this.setOpd(operand);
+    this.setSuperscript(superscript);
+    this.setSubscript(subscript);
+  },
+  setOpd: function (operand) {
+    this.setOperand(operand, 0);
+  },
+  setSuperscript: function (sup) {
+    this.setOperand(sup, 1);
+  },
+  setSubscript: function (sub) {
+    this.setOperand(sub, 2);
+  },
+});
