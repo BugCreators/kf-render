@@ -7,7 +7,7 @@ import script from '../script.js';
 
 export default createClass('SubscriptExpression', {
   base: script,
-  constructor: function (operand, subscript) {
+  constructor(operand, subscript) {
     script.__KityConstructor.call(this, operand, null, subscript);
 
     this.setFlag('Subscript');

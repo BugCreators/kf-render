@@ -7,7 +7,7 @@ import kity from './kity.js';
 
 export default createClass('FPaper', {
   base: kity.Paper,
-  constructor: function (container) {
+  constructor(container) {
     kity.Paper.__KityConstructor.call(this, container);
 
     this.doc = container.ownerDocument;
@@ -23,22 +23,22 @@ export default createClass('FPaper', {
     kity.Paper.prototype.addShape.call(this, this.background);
     kity.Paper.prototype.addShape.call(this, this.container);
   },
-  getZoom: function () {
+  getZoom() {
     return this.zoom;
   },
-  getBaseZoom: function () {
+  getBaseZoom() {
     return this.baseZoom;
   },
-  addShape: function (shape, pos) {
+  addShape(shape, pos) {
     return this.container.addShape(shape, pos);
   },
-  getBackground: function () {
+  getBackground() {
     return this.background;
   },
-  removeShape: function (pos) {
+  removeShape(pos) {
     return this.container.removeShape(pos);
   },
-  clear: function () {
+  clear() {
     return this.container.clear();
   },
 });

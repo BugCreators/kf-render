@@ -6,7 +6,7 @@ import createClass from '../../create-class.js';
 import kity from '../../kity.js';
 import EmptyExpression from '../../expression/empty.js';
 
-var defaultOptions = {
+const defaultOptions = {
   subOffset: 0,
   supOffset: 0,
   // 上下标的默认缩放值
@@ -14,23 +14,20 @@ var defaultOptions = {
 };
 
 export default createClass('ScriptController', {
-  constructor: function (opObj, target, sup, sub, options) {
+  constructor(opObj, target, sup, sub, options) {
     this.observer = opObj.getParentExpression();
     this.target = target;
     this.sup = sup;
     this.sub = sub;
     this.options = kity.Utils.extend({}, defaultOptions, options);
   },
-  applyUpDown: function () {
-    var target = this.target,
-      sup = this.sup,
-      sub = this.sub,
-      options = this.options;
+  applyUpDown() {
+    const { target, sup, sub, options } = this;
 
     sup.scale(options.zoom);
     sub.scale(options.zoom);
 
-    var targetBox = target.getFixRenderBox();
+    const targetBox = target.getFixRenderBox();
 
     if (EmptyExpression.isEmpty(sup) && EmptyExpression.isEmpty(sub)) {
       return {
@@ -50,13 +47,11 @@ export default createClass('ScriptController', {
       }
     }
   },
-  applySide: function () {
-    var target = this.target,
-      sup = this.sup,
-      sub = this.sub;
+  applySide() {
+    const { target, sup, sub } = this;
 
     if (EmptyExpression.isEmpty(sup) && EmptyExpression.isEmpty(sub)) {
-      var targetRectBox = target.getRenderBox(this.observer);
+      const targetRectBox = target.getRenderBox(this.observer);
       return {
         width: targetRectBox.width,
         height: targetRectBox.height,
@@ -76,21 +71,21 @@ export default createClass('ScriptController', {
       }
     }
   },
-  applySideSuper: function (target, sup) {
+  applySideSuper(target, sup) {
     sup.scale(this.options.zoom);
 
-    var targetRectBox = target.getRenderBox(this.observer),
-      supRectBox = sup.getRenderBox(this.observer),
-      targetMeanline = target.getMeanline(this.observer),
-      supBaseline = sup.getBaseline(this.observer),
-      positionline = targetMeanline,
-      diff = supBaseline - positionline,
-      space = {
-        top: 0,
-        bottom: 0,
-        width: targetRectBox.width + supRectBox.width,
-        height: targetRectBox.height,
-      };
+    const targetRectBox = target.getRenderBox(this.observer);
+    const supRectBox = sup.getRenderBox(this.observer);
+    const targetMeanline = target.getMeanline(this.observer);
+    const supBaseline = sup.getBaseline(this.observer);
+    const positionline = targetMeanline;
+    const diff = supBaseline - positionline;
+    const space = {
+      top: 0,
+      bottom: 0,
+      width: targetRectBox.width + supRectBox.width,
+      height: targetRectBox.height,
+    };
 
     sup.translate(targetRectBox.width, 0);
 
@@ -108,22 +103,22 @@ export default createClass('ScriptController', {
 
     return space;
   },
-  applySideSub: function (target, sub) {
+  applySideSub(target, sub) {
     sub.scale(this.options.zoom);
 
-    var targetRectBox = target.getRenderBox(this.observer),
-      subRectBox = sub.getRenderBox(this.observer),
-      subOffset = sub.getOffset(),
-      targetBaseline = target.getBaseline(this.observer),
-      // 下标定位线
-      subPosition = (subRectBox.height + subOffset.top + subOffset.bottom) / 2,
-      diff = targetRectBox.height - targetBaseline - subPosition,
-      space = {
-        top: 0,
-        bottom: 0,
-        width: targetRectBox.width + subRectBox.width,
-        height: targetRectBox.height,
-      };
+    const targetRectBox = target.getRenderBox(this.observer);
+    const subRectBox = sub.getRenderBox(this.observer);
+    const subOffset = sub.getOffset();
+    const targetBaseline = target.getBaseline(this.observer);
+    // 下标定位线
+    const subPosition = (subRectBox.height + subOffset.top + subOffset.bottom) / 2;
+    const diff = targetRectBox.height - targetBaseline - subPosition;
+    const space = {
+      top: 0,
+      bottom: 0,
+      width: targetRectBox.width + subRectBox.width,
+      height: targetRectBox.height,
+    };
 
     // 定位下标位置
     sub.translate(targetRectBox.width, subOffset.top + targetBaseline - subPosition);
@@ -139,28 +134,28 @@ export default createClass('ScriptController', {
 
     return space;
   },
-  applySideScript: function (target, sup, sub) {
+  applySideScript(target, sup, sub) {
     sup.scale(this.options.zoom);
     sub.scale(this.options.zoom);
 
-    var targetRectBox = target.getRenderBox(this.observer),
-      subRectBox = sub.getRenderBox(this.observer),
-      supRectBox = sup.getRenderBox(this.observer),
-      targetMeanline = target.getMeanline(this.observer),
-      targetBaseline = target.getBaseline(this.observer),
-      supBaseline = sup.getBaseline(this.observer),
-      // 上下标都存在时， 下标的定位以上伸线为准
-      subAscenderline = sub.getAscenderline(this.observer),
-      supPosition = targetMeanline,
-      subPosition = targetMeanline + ((targetBaseline - targetMeanline) * 2) / 3,
-      topDiff = supPosition - supBaseline,
-      bottomDiff = targetRectBox.height - subPosition - (subRectBox.height - subAscenderline),
-      space = {
-        top: 0,
-        bottom: 0,
-        width: targetRectBox.width + Math.max(subRectBox.width, supRectBox.width),
-        height: targetRectBox.height,
-      };
+    const targetRectBox = target.getRenderBox(this.observer);
+    const subRectBox = sub.getRenderBox(this.observer);
+    const supRectBox = sup.getRenderBox(this.observer);
+    const targetMeanline = target.getMeanline(this.observer);
+    const targetBaseline = target.getBaseline(this.observer);
+    const supBaseline = sup.getBaseline(this.observer);
+    // 上下标都存在时， 下标的定位以上伸线为准
+    const subAscenderline = sub.getAscenderline(this.observer);
+    const supPosition = targetMeanline;
+    const subPosition = targetMeanline + ((targetBaseline - targetMeanline) * 2) / 3;
+    let topDiff = supPosition - supBaseline;
+    let bottomDiff = targetRectBox.height - subPosition - (subRectBox.height - subAscenderline);
+    const space = {
+      top: 0,
+      bottom: 0,
+      width: targetRectBox.width + Math.max(subRectBox.width, supRectBox.width),
+      height: targetRectBox.height,
+    };
 
     sup.translate(targetRectBox.width, topDiff);
     sub.translate(targetRectBox.width, subPosition - subAscenderline);
@@ -205,37 +200,37 @@ export default createClass('ScriptController', {
 
     return space;
   },
-  applyUp: function (target, sup) {
-    var supBox = sup.getFixRenderBox(),
-      targetBox = target.getFixRenderBox(),
-      space = {
-        width: Math.max(targetBox.width, supBox.width),
-        height: supBox.height + targetBox.height,
-        top: 0,
-        bottom: supBox.height,
-      };
+  applyUp(target, sup) {
+    const supBox = sup.getFixRenderBox();
+    const targetBox = target.getFixRenderBox();
+    const space = {
+      width: Math.max(targetBox.width, supBox.width),
+      height: supBox.height + targetBox.height,
+      top: 0,
+      bottom: supBox.height,
+    };
 
     sup.translate((space.width - supBox.width) / 2, 0);
     target.translate((space.width - targetBox.width) / 2, supBox.height);
 
     return space;
   },
-  applyDown: function (target, sub) {
-    var subBox = sub.getFixRenderBox(),
-      targetBox = target.getFixRenderBox(),
-      space = {
-        width: Math.max(targetBox.width, subBox.width),
-        height: subBox.height + targetBox.height,
-        top: subBox.height,
-        bottom: 0,
-      };
+  applyDown(target, sub) {
+    const subBox = sub.getFixRenderBox();
+    const targetBox = target.getFixRenderBox();
+    const space = {
+      width: Math.max(targetBox.width, subBox.width),
+      height: subBox.height + targetBox.height,
+      top: subBox.height,
+      bottom: 0,
+    };
 
     sub.translate((space.width - subBox.width) / 2, targetBox.height);
     target.translate((space.width - targetBox.width) / 2, 0);
 
     return space;
   },
-  applyUpDownScript: function (target, sup, sub) {
+  applyUpDownScript(target, sup, sub) {
     const supBox = sup.getFixRenderBox();
     const subBox = sub.getFixRenderBox();
     const targetBox = target.getFixRenderBox();

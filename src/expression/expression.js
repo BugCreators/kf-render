@@ -9,120 +9,120 @@ import GTYPE from '../def/gtype.js';
 import config from '../sysconf.js';
 import signgroup from '../signgroup.js';
 
-var FONT_CONF = config.font,
-  WRAP_FN = [],
-  WRAP_FN_INDEX = {},
-  Expression = createClass('Expression', {
-    base: signgroup,
-    constructor: function () {
-      signgroup.__KityConstructor.call(this);
+const FONT_CONF = config.font;
+const WRAP_FN = [];
+const WRAP_FN_INDEX = {};
+const Expression = createClass('Expression', {
+  base: signgroup,
+  constructor() {
+    signgroup.__KityConstructor.call(this);
 
-      this.type = GTYPE.EXP;
+    this.type = GTYPE.EXP;
 
-      // 表达式的上下偏移
-      this._offset = {
-        top: 0,
-        bottom: 0,
-      };
+    // 表达式的上下偏移
+    this._offset = {
+      top: 0,
+      bottom: 0,
+    };
 
-      this.children = [];
+    this.children = [];
 
-      this.box.fill('transparent').setAttr('data-type', 'kf-editor-exp-box');
-      this.box.setAttr('data-type', 'kf-editor-exp-bg-box');
+    this.box.fill('transparent').setAttr('data-type', 'kf-editor-exp-box');
+    this.box.setAttr('data-type', 'kf-editor-exp-bg-box');
 
-      this.expContent = new kity.Group();
-      this.expContent.setAttr('data-type', 'kf-editor-exp-content-box');
+    this.expContent = new kity.Group();
+    this.expContent.setAttr('data-type', 'kf-editor-exp-content-box');
 
-      this.addShape(this.expContent);
-    },
-    getChildren: function () {
-      return this.children;
-    },
-    getChild: function (index) {
-      return this.children[index] || null;
-    },
-    getTopOffset: function () {
-      return this._offset.top;
-    },
-    getBottomOffset: function () {
-      return this._offset.bottom;
-    },
-    getOffset: function () {
-      return this._offset;
-    },
-    setTopOffset: function (val) {
-      this._offset.top = val;
-    },
-    setBottomOffset: function (val) {
-      this._offset.bottom = val;
-    },
-    setOffset: function (top, bottom) {
-      this._offset.top = top;
-      this._offset.bottom = bottom;
-    },
-    setFlag: function (flag) {
-      this.setAttr('data-flag', flag || 'Expression');
-    },
-    setChildren: function (index, exp) {
-      // 首先清理掉之前的表达式
-      if (this.children[index]) {
-        this.children[index].remove();
-      }
+    this.addShape(this.expContent);
+  },
+  getChildren() {
+    return this.children;
+  },
+  getChild(index) {
+    return this.children[index] || null;
+  },
+  getTopOffset() {
+    return this._offset.top;
+  },
+  getBottomOffset() {
+    return this._offset.bottom;
+  },
+  getOffset() {
+    return this._offset;
+  },
+  setTopOffset(val) {
+    this._offset.top = val;
+  },
+  setBottomOffset(val) {
+    this._offset.bottom = val;
+  },
+  setOffset(top, bottom) {
+    this._offset.top = top;
+    this._offset.bottom = bottom;
+  },
+  setFlag(flag) {
+    this.setAttr('data-flag', flag || 'Expression');
+  },
+  setChildren(index, exp) {
+    // 首先清理掉之前的表达式
+    if (this.children[index]) {
+      this.children[index].remove();
+    }
 
-      this.children[index] = exp;
-      this.expContent.addShape(exp);
-    },
-    getBaselineProportion: function () {
-      return FONT_CONF.baselinePosition;
-    },
-    getMeanlineProportion: function () {
-      return FONT_CONF.meanlinePosition;
-    },
-    getBaseline: function (refer) {
-      // 上偏移3px
-      return this.getRenderBox(refer).height * FONT_CONF.baselinePosition - 3;
-    },
-    getMeanline: function (refer) {
-      // 上偏移1px
-      return this.getRenderBox(refer).height * FONT_CONF.meanlinePosition - 1;
-    },
-    getAscenderline: function () {
-      return this.getFixRenderBox().height * FONT_CONF.ascenderPosition;
-    },
-    getDescenderline: function () {
-      return this.getFixRenderBox().height * FONT_CONF.descenderPosition;
-    },
-    translateElement: function (x, y) {
-      this.expContent.translate(x, y);
-    },
-    expand: function (width, height) {
-      var renderBox = this.getFixRenderBox();
-      this.setBoxSize(renderBox.width + width, renderBox.height + height);
-    },
-    getBaseWidth: function () {
-      return this.getWidth();
-    },
-    getBaseHeight: function () {
-      return this.getHeight();
-    },
-    updateBoxSize: function () {
-      var renderBox = this.expContent.getFixRenderBox();
-      this.setBoxSize(renderBox.width, renderBox.height);
-    },
-    getBox: function () {
-      return this.box;
-    },
-  });
+    this.children[index] = exp;
+    this.expContent.addShape(exp);
+  },
+  getBaselineProportion() {
+    return FONT_CONF.baselinePosition;
+  },
+  getMeanlineProportion() {
+    return FONT_CONF.meanlinePosition;
+  },
+  getBaseline(refer) {
+    // 上偏移3px
+    return this.getRenderBox(refer).height * FONT_CONF.baselinePosition - 3;
+  },
+  getMeanline(refer) {
+    // 上偏移1px
+    return this.getRenderBox(refer).height * FONT_CONF.meanlinePosition - 1;
+  },
+  getAscenderline() {
+    return this.getFixRenderBox().height * FONT_CONF.ascenderPosition;
+  },
+  getDescenderline() {
+    return this.getFixRenderBox().height * FONT_CONF.descenderPosition;
+  },
+  translateElement(x, y) {
+    this.expContent.translate(x, y);
+  },
+  expand(width, height) {
+    const renderBox = this.getFixRenderBox();
+    this.setBoxSize(renderBox.width + width, renderBox.height + height);
+  },
+  getBaseWidth() {
+    return this.getWidth();
+  },
+  getBaseHeight() {
+    return this.getHeight();
+  },
+  updateBoxSize() {
+    const renderBox = this.expContent.getFixRenderBox();
+    this.setBoxSize(renderBox.width, renderBox.height);
+  },
+  getBox() {
+    return this.box;
+  },
+});
 
 // 表达式自动打包
 kity.Utils.extend(Expression, {
-  registerWrap: function (name, fn) {
+  registerWrap(name, fn) {
     WRAP_FN_INDEX[name] = WRAP_FN.length;
     WRAP_FN.push(fn);
   },
 
-  revokeWrap: function (name) {
-    var fn = null;
+  revokeWrap(name) {
+    let fn = null;
 
     if (name in WRAP_FN_INDEX) {
       fn = WRAP_FN[WRAP_FN_INDEX[name]];
@@ -134,10 +134,10 @@ kity.Utils.extend(Expression, {
   },
 
   // 打包函数
-  wrap: function (operand) {
-    var result;
+  wrap(operand) {
+    let result;
 
-    kity.Utils.each(WRAP_FN, function (fn) {
+    kity.Utils.each(WRAP_FN, (fn) => {
       if (!fn) {
         return;
       }

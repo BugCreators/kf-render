@@ -9,27 +9,23 @@ import config from '../../sysconf.js';
 import CombinationOperator from '../../operator/combination.js';
 import compound from '../compound.js';
 
-var FONT_CONF = config.font;
+const FONT_CONF = config.font;
 
 export default createClass('CombinationExpression', {
   base: compound,
-  constructor: function () {
+  constructor(...operands) {
     compound.__KityConstructor.call(this);
 
     this.setFlag('Combination');
 
     this.setOperator(new CombinationOperator());
 
-    kity.Utils.each(
-      arguments,
-      function (operand, index) {
-        this.setOperand(operand, index);
-      },
-      this,
-    );
+    operands.forEach((operand, index) => {
+      this.setOperand(operand, index);
+    });
   },
-  getRenderBox: function (refer) {
-    var rectBox = compound.prototype.getRenderBox.call(this, refer);
+  getRenderBox(refer) {
+    const rectBox = compound.prototype.getRenderBox.call(this, refer);
 
     if (this.getOperands().length === 0) {
       rectBox.height = FONT_CONF.spaceHeight;
@@ -37,29 +33,29 @@ export default createClass('CombinationExpression', {
 
     return rectBox;
   },
-  getBaseline: function (refer) {
-    var maxBaseline = 0,
-      operands = this.getOperands();
+  getBaseline(refer) {
+    let maxBaseline = 0;
+    const operands = this.getOperands();
 
     if (operands.length === 0) {
       return compound.prototype.getBaseline.call(this, refer);
     }
 
-    kity.Utils.each(operands, function (operand) {
+    kity.Utils.each(operands, (operand) => {
       maxBaseline = Math.max(operand.getBaseline(refer), maxBaseline);
     });
 
     return maxBaseline;
   },
-  getMeanline: function (refer) {
-    var minMeanline = 10000000,
-      operands = this.getOperands();
+  getMeanline(refer) {
+    let minMeanline = 10000000;
+    const operands = this.getOperands();
 
     if (operands.length === 0) {
       return compound.prototype.getMeanline.call(this, refer);
     }
 
-    kity.Utils.each(operands, function (operand) {
+    kity.Utils.each(operands, (operand) => {
       minMeanline = Math.min(operand.getMeanline(refer), minMeanline);
     });
 

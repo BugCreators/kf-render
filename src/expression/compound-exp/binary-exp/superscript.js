@@ -7,7 +7,7 @@ import script from '../script.js';
 
 export default createClass('SuperscriptExpression', {
   base: script,
-  constructor: function (operand, superscript) {
+  constructor(operand, superscript) {
     script.__KityConstructor.call(this, operand, superscript, null);
 
     this.setFlag('Superscript');

@@ -7,6 +7,10 @@
     "correctness": "error"
   },
   "rules": {
+    "no-var": "error",
+    "prefer-const": "error",
+    "object-shorthand": "error",
+    "prefer-arrow-callback": "error",
     "no-duplicate-imports": "error",
     "no-undef": "error",
     "no-cond-assign": ["error", "except-parens"],

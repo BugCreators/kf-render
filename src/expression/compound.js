@@ -10,7 +10,7 @@ import Expression from './expression.js';
 
 export default createClass('CompoundExpression', {
   base: Expression,
-  constructor: function () {
+  constructor() {
     Expression.__KityConstructor.call(this);
 
     this.type = GTYPE.COMPOUND_EXP;
@@ -27,7 +27,7 @@ export default createClass('CompoundExpression', {
     this.setChildren(0, this.operatorBox);
     this.setChildren(1, this.operandBox);
   },
-  setOperator: function (operator) {
+  setOperator(operator) {
     if (operator === undefined) {
       return this;
     }
@@ -47,10 +47,10 @@ export default createClass('CompoundExpression', {
 
     return this;
   },
-  getOperator: function () {
+  getOperator() {
     return this.operator;
   },
-  setOperand: function (operand, index, isWrap) {
+  setOperand(operand, index, isWrap) {
     // 不包装操作数
     if (isWrap === false) {
       this.operands[index] = operand;
@@ -69,14 +69,14 @@ export default createClass('CompoundExpression', {
 
     return this;
   },
-  getOperand: function (index) {
+  getOperand(index) {
     return this.operands[index];
   },
-  getOperands: function () {
+  getOperands() {
     return this.operands;
   },
-  addedCall: function () {
-    this.operator.applyOperand.apply(this.operator, this.operands);
+  addedCall() {
+    this.operator.applyOperand(...this.operands);
     return this;
   },
 });

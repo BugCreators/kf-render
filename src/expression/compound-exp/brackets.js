@@ -8,16 +8,15 @@ import compound from '../compound.js';
 
 export default createClass('BracketsExpression', {
   base: compound,
-  constructor: function (left, right, exp) {
+  constructor(...operands) {
     compound.__KityConstructor.call(this);
 
     this.setFlag('Brackets');
 
     // 参数整理
-    if (arguments.length === 2) {
-      exp = right;
-      right = left;
-    }
+    const [left] = operands;
+    const right = operands.length === 2 ? left : operands[1];
+    const exp = operands.length === 2 ? operands[1] : operands[2];
 
     this.leftSymbol = left;
     this.rightSymbol = right;
@@ -25,10 +24,10 @@ export default createClass('BracketsExpression', {
     this.setOperator(new BracketsOperator());
     this.setOperand(exp, 0);
   },
-  getLeftSymbol: function () {
+  getLeftSymbol() {
     return this.leftSymbol;
   },
-  getRightSymbol: function () {
+  getRightSymbol() {
     return this.rightSymbol;
   },
 });

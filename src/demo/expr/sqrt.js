@@ -1,29 +1,29 @@
 import { loadRenderer } from '../bootstrap.js';
 
 async function start() {
-  const { kf, kity, resourcePath } = await loadRenderer();
+  const { kf, resourcePath } = await loadRenderer();
   await kf.ResourceManager.ready(
-    function (Formula) {
-      var formula = new Formula(document.getElementById('container'));
+    (Formula) => {
+      const formula = new Formula(document.getElementById('container'));
 
-      var sqrt1 = new kf.CombinationExpression(
-          new kf.SuperscriptExpression('q', 2),
-          '+',
-          new kf.SuperscriptExpression('p', 3),
+      const sqrt1 = new kf.CombinationExpression(
+        new kf.SuperscriptExpression('q', 2),
+        '+',
+        new kf.SuperscriptExpression('p', 3),
+      );
+      const sqrt2 = new kf.CombinationExpression(new kf.RadicalExpression(sqrt1));
+      const sqrt3 = new kf.CombinationExpression('-q+', sqrt2);
+      const exps = [
+        new kf.CombinationExpression('2=', new kf.RadicalExpression('4', '2')),
+        new kf.RadicalExpression('a+b\\div\\c'),
+        new kf.CombinationExpression('u=', new kf.RadicalExpression(sqrt3, 3)),
+        new kf.CombinationExpression(
+          'a+',
+          new kf.RadicalExpression(new kf.FractionExpression('a', 'b')),
         ),
-        sqrt2 = new kf.CombinationExpression(new kf.RadicalExpression(sqrt1)),
-        sqrt3 = new kf.CombinationExpression('-q+', sqrt2),
-        exps = [
-          new kf.CombinationExpression('2=', new kf.RadicalExpression('4', '2')),
-          new kf.RadicalExpression('a+b\\div\\c'),
-          new kf.CombinationExpression('u=', new kf.RadicalExpression(sqrt3, 3)),
-          new kf.CombinationExpression(
-            'a+',
-            new kf.RadicalExpression(new kf.FractionExpression('a', 'b')),
-          ),
-        ];
+      ];
 
-      kity.Utils.each(exps, function (exp) {
+      exps.forEach((exp) => {
         formula.appendExpression(exp);
       });
     },

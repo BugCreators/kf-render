@@ -9,11 +9,11 @@ import FontManager from '../font/manager.js';
 import TextFactory from './text-factory.js';
 import signgroup from '../signgroup.js';
 
-var FONT_CONF = config.font;
+const FONT_CONF = config.font;
 
 export default createClass('Text', {
   base: signgroup,
-  constructor: function (content, fontFamily) {
+  constructor(content, fontFamily) {
     signgroup.__KityConstructor.call(this);
 
     this.fontFamily = fontFamily;
@@ -31,8 +31,8 @@ export default createClass('Text', {
 
     this.addShape(this.contentShape);
   },
-  createContent: function () {
-    var contentNode = TextFactory.create(this.translationContent);
+  createContent() {
+    const contentNode = TextFactory.create(this.translationContent);
 
     contentNode.setAttr({
       'font-family': this.fontFamily,
@@ -43,20 +43,20 @@ export default createClass('Text', {
 
     return contentNode;
   },
-  setFamily: function (fontFamily) {
+  setFamily(fontFamily) {
     this.fontFamily = fontFamily;
     this.contentNode.setAttr('font-family', fontFamily);
   },
-  setFontSize: function (fontSize) {
+  setFontSize(fontSize) {
     this.fontSize = fontSize;
-    this.contentNode.setAttr('font-size', fontSize + 'px');
+    this.contentNode.setAttr('font-size', `${fontSize}px`);
     this.contentNode.setAttr('y', (fontSize / 50) * FONT_CONF.offset);
   },
-  getBaseHeight: function () {
-    var chars = this.contentShape.getItems(),
-      currentChar = null,
-      index = 0,
-      height = 0;
+  getBaseHeight() {
+    const chars = this.contentShape.getItems();
+    let currentChar = null;
+    let index = 0;
+    let height = 0;
 
     while ((currentChar = chars[index])) {
       height = Math.max(height, currentChar.getHeight());
@@ -65,16 +65,16 @@ export default createClass('Text', {
 
     return height;
   },
-  translation: function (content) {
-    var fontFamily = this.fontFamily;
+  translation(content) {
+    const fontFamily = this.fontFamily;
 
     // 首先特殊处理掉两个相连的"`"符号
-    return content.replace(/``/g, '\u201c').replace(/\\([a-zA-Z,]+)\\/g, function (match, input) {
+    return content.replace(/``/g, '\u201c').replace(/\\([a-zA-Z,]+)\\/g, (match, input) => {
       if (input === ',') {
         return ' ';
       }
 
-      var data = FontManager.getCharacterValue(input, fontFamily);
+      const data = FontManager.getCharacterValue(input, fontFamily);
 
       if (!data) {
         return '';

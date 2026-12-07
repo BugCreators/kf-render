@@ -6,18 +6,18 @@ import createClass from '../create-class.js';
 import kity from '../kity.js';
 import BaseOperator from './operator.js';
 
-var SHAPE_DATA_WIDTH = 1,
-  radians = (2 * Math.PI) / 360,
-  sin15 = Math.sin(15 * radians),
-  cos15 = Math.cos(15 * radians),
-  tan15 = Math.tan(15 * radians);
+const SHAPE_DATA_WIDTH = 1;
+const radians = (2 * Math.PI) / 360;
+const sin15 = Math.sin(15 * radians);
+const cos15 = Math.cos(15 * radians);
+const tan15 = Math.tan(15 * radians);
 
 export default createClass('RadicalOperator', {
   base: BaseOperator,
-  constructor: function () {
+  constructor() {
     BaseOperator.__KityConstructor.call(this, 'Radical');
   },
-  applyOperand: function (radicand, exponent) {
+  applyOperand(radicand, exponent) {
     generateOperator.call(this, radicand, exponent);
   },
 });
@@ -26,10 +26,10 @@ export default createClass('RadicalOperator', {
 // radicand 表示被开方数
 // exponent 表示指数
 function generateOperator(radicand, exponent) {
-  var decoration = generateDecoration(radicand),
-    vLine = generateVLine(radicand),
-    padding = 5,
-    hLine = generateHLine(radicand);
+  const decoration = generateDecoration(radicand);
+  const vLine = generateVLine(radicand);
+  const padding = 5;
+  const hLine = generateHLine(radicand);
 
   this.addOperatorShape(decoration);
   this.addOperatorShape(vLine);
@@ -49,11 +49,11 @@ function generateOperator(radicand, exponent) {
 
 // 生成根号中的左边装饰部分
 function generateDecoration(radicand) {
-  var shape = new kity.Path(),
-    // 命名为a以便于精简表达式
-    a = SHAPE_DATA_WIDTH,
-    h = radicand.getHeight() / 3,
-    drawer = shape.getDrawer();
+  const shape = new kity.Path();
+  // 命名为a以便于精简表达式
+  const a = SHAPE_DATA_WIDTH;
+  const h = radicand.getHeight() / 3;
+  const drawer = shape.getDrawer();
 
   // 根号尾部左上角开始
   drawer.moveTo(0, cos15 * a * 6);
@@ -69,10 +69,10 @@ function generateDecoration(radicand) {
 
 // 根据操作数生成根号的竖直线部分
 function generateVLine(operand) {
-  var shape = new kity.Path(),
-    // * 0.9 是为了在视觉上使斜线部分不至于太高
-    h = operand.getHeight() * 0.9,
-    drawer = shape.getDrawer();
+  const shape = new kity.Path();
+  // * 0.9 是为了在视觉上使斜线部分不至于太高
+  const h = operand.getHeight() * 0.9;
+  const drawer = shape.getDrawer();
 
   drawer.moveTo(tan15 * h, 0);
   drawer.lineTo(0, h);
@@ -86,15 +86,15 @@ function generateVLine(operand) {
 // 根据操作数生成根号的水平线部分
 function generateHLine(operand) {
   // 表达式宽度
-  var w = operand.getWidth() + 2 * SHAPE_DATA_WIDTH;
+  const w = operand.getWidth() + 2 * SHAPE_DATA_WIDTH;
 
   return new kity.Rect(w, 2 * SHAPE_DATA_WIDTH).fill('black');
 }
 
 // 合并根号的各个部分， 并返回根号的关键点位置数据
 function mergeShape(decoration, vLine, hLine) {
-  var decoBox = decoration.getFixRenderBox(),
-    vLineBox = vLine.getFixRenderBox();
+  const decoBox = decoration.getFixRenderBox();
+  let vLineBox = vLine.getFixRenderBox();
 
   vLine.translate(decoBox.width - sin15 * SHAPE_DATA_WIDTH * 3, 0);
   decoration.translate(0, vLineBox.height - decoBox.height);
@@ -111,15 +111,14 @@ function mergeShape(decoration, vLine, hLine) {
 
 // 调整整个根号表达式的各个部分： 位置、操作符、被开方数、指数
 function adjustmentPosition(position, operator, radicand, exponent) {
-  var exponentBox = null,
-    opOffset = {
-      x: 0,
-      y: 0,
-    },
-    opBox = operator.getFixRenderBox();
+  const opOffset = {
+    x: 0,
+    y: 0,
+  };
+  const opBox = operator.getFixRenderBox();
 
   exponent.scale(0.66);
-  exponentBox = exponent.getFixRenderBox();
+  const exponentBox = exponent.getFixRenderBox();
 
   if (exponentBox.width > 0 && exponentBox.height > 0) {
     opOffset.y = exponentBox.height - opBox.height / 2;

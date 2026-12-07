@@ -10,7 +10,7 @@ import signgroup from '../signgroup.js';
 
 export default createClass('Operator', {
   base: signgroup,
-  constructor: function (operatorName) {
+  constructor(operatorName) {
     signgroup.__KityConstructor.call(this);
 
     this.type = GTYPE.OP;
@@ -26,22 +26,22 @@ export default createClass('Operator', {
 
     this.addShape(this.operatorShape);
   },
-  applyOperand: function () {
+  applyOperand() {
     throw new Error('applyOperand is abstract');
   },
-  setParentExpression: function (exp) {
+  setParentExpression(exp) {
     this.parentExpression = exp;
   },
-  getParentExpression: function () {
+  getParentExpression() {
     return this.parentExpression;
   },
-  clearParentExpression: function () {
+  clearParentExpression() {
     this.parentExpression = null;
   },
-  addOperatorShape: function (shpae) {
+  addOperatorShape(shpae) {
     return this.operatorShape.addShape(shpae);
   },
-  getOperatorShape: function () {
+  getOperatorShape() {
     return this.operatorShape;
   },
 });

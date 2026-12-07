@@ -8,7 +8,7 @@ import compound from '../compound.js';
 
 export default createClass('SummationExpression', {
   base: compound,
-  constructor: function (expr, superscript, subscript) {
+  constructor(expr, superscript, subscript) {
     compound.__KityConstructor.call(this);
     this.setFlag('Summation');
 
@@ -18,13 +18,13 @@ export default createClass('SummationExpression', {
     this.setSuperscript(superscript);
     this.setSubscript(subscript);
   },
-  setExpr: function (expr) {
+  setExpr(expr) {
     this.setOperand(expr, 0);
   },
-  setSuperscript: function (sup) {
+  setSuperscript(sup) {
     this.setOperand(sup, 1);
   },
-  setSubscript: function (sub) {
+  setSubscript(sub) {
     this.setOperand(sub, 2);
   },
 });

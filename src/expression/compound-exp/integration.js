@@ -6,9 +6,9 @@ import createClass from '../../create-class.js';
 import IntegrationOperator from '../../operator/integration.js';
 import compound from '../compound.js';
 
-var IntegrationExpression = createClass('IntegrationExpression', {
+const IntegrationExpression = createClass('IntegrationExpression', {
   base: compound,
-  constructor: function (integrand, superscript, subscript) {
+  constructor(integrand, superscript, subscript) {
     compound.__KityConstructor.call(this);
 
     this.setFlag('Integration');
@@ -19,21 +19,21 @@ var IntegrationExpression = createClass('IntegrationExpression', {
     this.setSuperscript(superscript);
     this.setSubscript(subscript);
   },
-  setType: function (type) {
+  setType(type) {
     this.getOperator().setType(type);
     return this;
   },
-  resetType: function () {
+  resetType() {
     this.getOperator().resetType();
     return this;
   },
-  setIntegrand: function (integrand) {
+  setIntegrand(integrand) {
     this.setOperand(integrand, 0);
   },
-  setSuperscript: function (sup) {
+  setSuperscript(sup) {
     this.setOperand(sup, 1);
   },
-  setSubscript: function (sub) {
+  setSubscript(sub) {
     this.setOperand(sub, 2);
   },
 });

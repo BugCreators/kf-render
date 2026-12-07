@@ -8,13 +8,13 @@ import BaseOperator from './operator.js';
 
 export default createClass('ScriptOperator', {
   base: BaseOperator,
-  constructor: function (operatorName) {
+  constructor(operatorName) {
     BaseOperator.__KityConstructor.call(this, operatorName || 'Script');
   },
-  applyOperand: function (operand, sup, sub) {
-    var padding = 1,
-      parent = this.parentExpression,
-      space = new ScriptController(this, operand, sup, sub).applySide();
+  applyOperand(operand, sup, sub) {
+    const padding = 1;
+    const parent = this.parentExpression;
+    const space = new ScriptController(this, operand, sup, sub).applySide();
 
     this.getOperatorShape();
 

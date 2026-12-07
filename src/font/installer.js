@@ -7,11 +7,11 @@ import checker from './checker-tpl.js';
 const FONT_CONF = config.font;
 
 export default createClass('FontInstaller', {
-  constructor: function (doc, resource = 'resource/') {
+  constructor(doc, resource = 'resource/') {
     this.doc = doc;
     this.resource = resource;
   },
-  mount: async function (callback) {
+  async mount(callback) {
     const nodes = [];
     try {
       // Missing fonts use the browser fallback, as in the editor renderer.
@@ -21,16 +21,11 @@ export default createClass('FontInstaller', {
           const url = new URL(file, new URL(this.resource, this.doc.baseURI)).href;
           fontInfo.meta.src = url;
           const style = this.doc.createElement('style');
-          style.textContent =
-            '@font-face { font-family: ' +
-            JSON.stringify(fontInfo.meta.fontFamily) +
-            '; src: url(' +
-            JSON.stringify(url) +
-            ') format("woff"); }';
+          style.textContent = `@font-face { font-family: ${JSON.stringify(fontInfo.meta.fontFamily)}; src: url(${JSON.stringify(url)}) format("woff"); }`;
           this.doc.head.appendChild(style);
           nodes.push(style);
           return this.doc.fonts.load(
-            '50px ' + JSON.stringify(fontInfo.meta.fontFamily),
+            `50px ${JSON.stringify(fontInfo.meta.fontFamily)}`,
             characters.join(''),
           );
         }),
@@ -45,14 +40,14 @@ export default createClass('FontInstaller', {
 });
 
 function initFontSystemInfo(doc) {
-  var tmpNode = doc.createElement('div');
+  const tmpNode = doc.createElement('div');
 
   tmpNode.style.cssText = 'position: absolute; top: 0; left: -100000px;';
   tmpNode.innerHTML = checker.join('');
 
   doc.body.appendChild(tmpNode);
 
-  var rectBox = tmpNode.getElementsByTagName('text')[0].getBBox();
+  const rectBox = tmpNode.getElementsByTagName('text')[0].getBBox();
 
   // text实际占用空间
   FONT_CONF.spaceHeight = rectBox.height;

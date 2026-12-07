@@ -1,12 +1,12 @@
 import { loadRenderer } from '../bootstrap.js';
 
 async function start() {
-  const { kf, kity, resourcePath } = await loadRenderer();
+  const { kf, resourcePath } = await loadRenderer();
   await kf.ResourceManager.ready(
-    function (Formula) {
-      var formula = new Formula(document.getElementById('container'));
+    (Formula) => {
+      const formula = new Formula(document.getElementById('container'));
 
-      var exps = [
+      const exps = [
         new kf.CombinationExpression('a=', new kf.IntegrationExpression('a+b'), '+b'),
         new kf.CombinationExpression(
           'a',
@@ -47,7 +47,7 @@ async function start() {
         ),
       ];
 
-      kity.Utils.each(exps, function (exp) {
+      exps.forEach((exp) => {
         formula.appendExpression(exp);
       });
     },

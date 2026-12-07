@@ -9,22 +9,22 @@ import BaseOperator from './operator.js';
 
 export default createClass('BracketsOperator', {
   base: BaseOperator,
-  constructor: function () {
+  constructor() {
     BaseOperator.__KityConstructor.call(this, 'Brackets');
   },
-  applyOperand: function (exp) {
+  applyOperand(exp) {
     generate.call(this, exp);
   },
 });
 
 function generate(exp) {
-  var left = this.getParentExpression().getLeftSymbol(),
-    right = this.getParentExpression().getRightSymbol(),
-    fontSize = exp.getFixRenderBox().height,
-    group = new kity.Group(),
-    offset = 0,
-    leftOp = new Text(left === '.' ? '' : left, 'KF AMS MAIN').fill('black'),
-    rightOp = new Text(right === '.' ? '' : right, 'KF AMS MAIN').fill('black');
+  const left = this.getParentExpression().getLeftSymbol();
+  const right = this.getParentExpression().getRightSymbol();
+  const fontSize = exp.getFixRenderBox().height;
+  const group = new kity.Group();
+  let offset = 0;
+  const leftOp = new Text(left === '.' ? '' : left, 'KF AMS MAIN').fill('black');
+  const rightOp = new Text(right === '.' ? '' : right, 'KF AMS MAIN').fill('black');
 
   leftOp.setFontSize(fontSize);
   rightOp.setFontSize(fontSize);

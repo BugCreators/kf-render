@@ -8,9 +8,9 @@ import kity from '../kity.js';
 import FONT_CONF from '../char/conf.js';
 import Expression from './expression.js';
 
-var TextExpression = createClass('TextExpression', {
+const TextExpression = createClass('TextExpression', {
   base: Expression,
-  constructor: function (content, fontFamily) {
+  constructor(content, fontFamily) {
     Expression.__KityConstructor.call(this);
 
     this.fontFamily = fontFamily || FONT_CONF.defaultFont;
@@ -23,14 +23,14 @@ var TextExpression = createClass('TextExpression', {
     this.setChildren(0, this.textContent);
     this.setChildren(1, new kity.Rect(0, 0, 0, 0).fill('transparent'));
   },
-  setFamily: function (fontFamily) {
+  setFamily(fontFamily) {
     this.textContent.setFamily(fontFamily);
   },
-  setFontSize: function (fontSize) {
+  setFontSize(fontSize) {
     this.textContent.setFontSize(fontSize);
   },
-  addedCall: function () {
-    var box = this.textContent.getFixRenderBox();
+  addedCall() {
+    const box = this.textContent.getFixRenderBox();
 
     this.getChild(1).setSize(box.width, box.height);
     this.updateBoxSize();
@@ -39,8 +39,8 @@ var TextExpression = createClass('TextExpression', {
 });
 
 // 注册文本表达式的打包函数
-Expression.registerWrap('text', function (operand) {
-  var operandType = typeof operand;
+Expression.registerWrap('text', (operand) => {
+  const operandType = typeof operand;
 
   if (operandType === 'number' || operandType === 'string') {
     operand = new TextExpression(operand);

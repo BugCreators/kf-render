@@ -9,20 +9,20 @@ import BaseOperator from './operator.js';
 
 export default createClass('FunctionOperator', {
   base: BaseOperator,
-  constructor: function (funcName) {
-    BaseOperator.__KityConstructor.call(this, 'Function: ' + funcName);
+  constructor(funcName) {
+    BaseOperator.__KityConstructor.call(this, `Function: ${funcName}`);
 
     this.funcName = funcName;
   },
-  applyOperand: function (expr, sup, sub) {
-    var opShape = generateOperator.call(this),
-      expBox = expr.getFixRenderBox(),
-      scriptHanlder = this.parentExpression.isSideScript() ? 'applySide' : 'applyUpDown',
-      space = new ScriptController(this, opShape, sup, sub, {
-        zoom: 0.5,
-      })[scriptHanlder](),
-      padding = 5,
-      diff = (space.height + space.top + space.bottom - expBox.height) / 2;
+  applyOperand(expr, sup, sub) {
+    const opShape = generateOperator.call(this);
+    const expBox = expr.getFixRenderBox();
+    const scriptHanlder = this.parentExpression.isSideScript() ? 'applySide' : 'applyUpDown';
+    const space = new ScriptController(this, opShape, sup, sub, {
+      zoom: 0.5,
+    })[scriptHanlder]();
+    const padding = 5;
+    let diff = (space.height + space.top + space.bottom - expBox.height) / 2;
 
     // 应用偏移， 使图形在正确的位置上
     opShape.translate(0, space.top);
@@ -47,14 +47,10 @@ export default createClass('FunctionOperator', {
 
 /* 返回操作符对象 */
 function generateOperator() {
-  var opShape = new Text(this.funcName, 'KF AMS ROMAN');
+  const opShape = new Text(this.funcName, 'KF AMS ROMAN');
   this.addOperatorShape(opShape);
-  opShape.getBaseline = function () {
-    return opShape.getFixRenderBox().height;
-  };
-  opShape.getMeanline = function () {
-    return 0;
-  };
+  opShape.getBaseline = () => opShape.getFixRenderBox().height;
+  opShape.getMeanline = () => 0;
 
   return opShape;
 }

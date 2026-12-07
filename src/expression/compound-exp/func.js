@@ -7,11 +7,11 @@ import config from '../../sysconf.js';
 import FunctionOperator from '../../operator/func.js';
 import compound from '../compound.js';
 
-var FUNC_CONF = config.func;
+const FUNC_CONF = config.func;
 
 export default createClass('FunctionExpression', {
   base: compound,
-  constructor: function (funcName, expr, sup, sub) {
+  constructor(funcName, expr, sup, sub) {
     compound.__KityConstructor.call(this);
 
     this.setFlag('Func');
@@ -23,16 +23,16 @@ export default createClass('FunctionExpression', {
     this.setSuperscript(sup);
     this.setSubscript(sub);
   },
-  isSideScript: function () {
+  isSideScript() {
     return !FUNC_CONF['ud-script'][this.funcName];
   },
-  setExpr: function (expr) {
+  setExpr(expr) {
     return this.setOperand(expr, 0);
   },
-  setSuperscript: function (sub) {
+  setSuperscript(sub) {
     return this.setOperand(sub, 1);
   },
-  setSubscript: function (sub) {
+  setSubscript(sub) {
     return this.setOperand(sub, 2);
   },
 });

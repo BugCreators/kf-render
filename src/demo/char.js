@@ -1,14 +1,14 @@
 import { loadRenderer } from './bootstrap.js';
 
 async function start() {
-  const { kf, kity, resourcePath } = await loadRenderer();
-  var formula = null;
+  const { kf, resourcePath } = await loadRenderer();
+  let formula = null;
 
   await kf.ResourceManager.ready(
-    function (Formula) {
+    (Formula) => {
       formula = new Formula(document.getElementById('container'));
 
-      var exps = [
+      const exps = [
         new kf.TextExpression('abcdefghijklmnopqrstuvwxyz'),
         new kf.TextExpression('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),
         new kf.TextExpression('0123456789'),
@@ -16,7 +16,7 @@ async function start() {
         new kf.TextExpression('\\imath\\\\jmath\\'),
       ];
 
-      kity.Utils.each(exps, function (exp) {
+      exps.forEach((exp) => {
         formula.appendExpression(exp);
       });
     },
@@ -25,12 +25,12 @@ async function start() {
     },
   );
 
-  document.onkeydown = function (e) {
+  document.onkeydown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.keyCode === 83) {
       e.preventDefault();
 
-      formula.toPNG(function (url) {
-        var image = new Image();
+      formula.toPNG((url) => {
+        const image = new Image();
 
         image.src = url;
 

@@ -1,18 +1,18 @@
 import { loadRenderer } from './bootstrap.js';
 
 async function start() {
-  const { kf, kity, resourcePath } = await loadRenderer();
+  const { kf, resourcePath } = await loadRenderer();
   await kf.ResourceManager.ready(
-    function (Formula) {
-      var formula = new Formula(document.getElementById('container'));
+    (Formula) => {
+      const formula = new Formula(document.getElementById('container'));
 
-      var exps = [
+      const exps = [
         new kf.TextExpression(
           '( ) \\langle\\ \\rangle\\ [ ] \\lceil\\ \\rceil\\ \\lbrace\\ \\rbrace\\  \\lfloor\\ \\rfloor\\  \\lVert\\ \\rVert\\',
         ),
       ];
 
-      kity.Utils.each(exps, function (exp) {
+      exps.forEach((exp) => {
         formula.appendExpression(exp);
       });
     },

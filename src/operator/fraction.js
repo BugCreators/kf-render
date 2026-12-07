@@ -7,28 +7,28 @@ import kity from '../kity.js';
 import config from '../sysconf.js';
 import BaseOperator from './operator.js';
 
-var ZOOM = config.zoom;
+const ZOOM = config.zoom;
 
 export default createClass('FractionOperator', {
   base: BaseOperator,
-  constructor: function () {
+  constructor() {
     BaseOperator.__KityConstructor.call(this, 'Fraction');
   },
-  applyOperand: function (upOperand, downOperand) {
+  applyOperand(upOperand, downOperand) {
     upOperand.scale(ZOOM);
     downOperand.scale(ZOOM);
 
-    var upWidth = Math.ceil(upOperand.getWidth()),
-      downWidth = Math.ceil(downOperand.getWidth()),
-      upHeight = Math.ceil(upOperand.getHeight()),
-      downHeight = Math.ceil(downOperand.getHeight()),
-      // 分数线overflow值
-      overflow = 3,
-      // 整体padding
-      padding = 1,
-      maxWidth = Math.max(upWidth, downWidth),
-      maxHeight = Math.max(upHeight, downHeight),
-      operatorShape = generateOperator(maxWidth, overflow);
+    const upWidth = Math.ceil(upOperand.getWidth());
+    const downWidth = Math.ceil(downOperand.getWidth());
+    const upHeight = Math.ceil(upOperand.getHeight());
+    const downHeight = Math.ceil(downOperand.getHeight());
+    // 分数线overflow值
+    const overflow = 3;
+    // 整体padding
+    const padding = 1;
+    const maxWidth = Math.max(upWidth, downWidth);
+    const maxHeight = Math.max(upHeight, downHeight);
+    const operatorShape = generateOperator(maxWidth, overflow);
 
     this.addOperatorShape(operatorShape);
     upOperand.translate((maxWidth - upWidth) / 2 + overflow, 0);

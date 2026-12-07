@@ -7,30 +7,28 @@ import createClass from '../create-class.js';
 import config from '../sysconf.js';
 import Expression from './expression.js';
 
-var FONT_CONF = config.font,
-  EmptyExpression = createClass('EmptyExpression', {
-    base: Expression,
-    constructor: function () {
-      Expression.__KityConstructor.call(this);
+const FONT_CONF = config.font;
+const EmptyExpression = createClass('EmptyExpression', {
+  base: Expression,
+  constructor() {
+    Expression.__KityConstructor.call(this);
 
-      this.setFlag('Empty');
-    },
-    getRenderBox: function () {
-      return {
-        width: 0,
-        height: FONT_CONF.spaceHeight,
-        x: 0,
-        y: 0,
-      };
-    },
-  });
+    this.setFlag('Empty');
+  },
+  getRenderBox() {
+    return {
+      width: 0,
+      height: FONT_CONF.spaceHeight,
+      x: 0,
+      y: 0,
+    };
+  },
+});
 
-EmptyExpression.isEmpty = function (target) {
-  return target instanceof EmptyExpression;
-};
+EmptyExpression.isEmpty = (target) => target instanceof EmptyExpression;
 
 // 注册打包函数
-Expression.registerWrap('empty', function (operand) {
+Expression.registerWrap('empty', (operand) => {
   if (operand === null || operand === undefined) {
     return new EmptyExpression();
   }

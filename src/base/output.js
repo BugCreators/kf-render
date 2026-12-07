@@ -6,19 +6,19 @@ import createClass from '../create-class.js';
 import canvg from '../vendor/canvg.js';
 
 export default createClass('Output', {
-  constructor: function (formula) {
+  constructor(formula) {
     this.formula = formula;
   },
-  toJPG: function (cb) {
+  toJPG(cb) {
     toImage(this.formula, 'image/jpeg', cb);
   },
-  toPNG: function (cb) {
+  toPNG(cb) {
     toImage(this.formula, 'image/png', cb);
   },
 });
 
 function toImage(formula, type, cb) {
-  var rectSpace = formula.container.getRenderBox();
+  const rectSpace = formula.container.getRenderBox();
 
   return drawToCanvas(
     formula.node.ownerDocument,
@@ -33,23 +33,17 @@ function toImage(formula, type, cb) {
 }
 
 function getSVGContent(svgNode) {
-  var tmp = svgNode.ownerDocument.createElement('div'),
-    start = [
-      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="',
-      svgNode.getAttribute('width'),
-      '" height="',
-      svgNode.getAttribute('height'),
-      '">',
-    ];
+  const tmp = svgNode.ownerDocument.createElement('div');
+  const start = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${svgNode.getAttribute('width')}" height="${svgNode.getAttribute('height')}">`;
 
   tmp.appendChild(svgNode.cloneNode(true));
 
-  return tmp.innerHTML.replace(/<svg[^>]+?>/i, start.join('')).replace(/&nbsp;/g, '');
+  return tmp.innerHTML.replace(/<svg[^>]+?>/i, start).replace(/&nbsp;/g, '');
 }
 
 function getImageCanvas(doc, width, height, type) {
-  var canvas = doc.createElement('canvas'),
-    ctx = canvas.getContext('2d');
+  const canvas = doc.createElement('canvas');
+  const ctx = canvas.getContext('2d');
 
   canvas.width = width;
   canvas.height = height;
@@ -63,11 +57,11 @@ function getImageCanvas(doc, width, height, type) {
 }
 
 function drawToCanvas(doc, data, type, cb) {
-  var canvas = getImageCanvas(doc, data.width, data.height, type);
+  const canvas = getImageCanvas(doc, data.width, data.height, type);
 
   canvas.style.cssText = 'position: absolute; top: 0; left: 100000px; z-index: -1;';
 
-  window.setTimeout(function () {
+  window.setTimeout(() => {
     doc.body.appendChild(canvas);
     try {
       canvg(canvas, data.content);

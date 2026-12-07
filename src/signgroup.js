@@ -9,7 +9,7 @@ import GTYPE from './def/gtype.js';
 
 export default createClass('SignGroup', {
   base: kity.Group,
-  constructor: function () {
+  constructor() {
     kity.Group.__KityConstructor.call(this);
 
     this.box = new kity.Rect(0, 0, 0, 0);
@@ -19,29 +19,29 @@ export default createClass('SignGroup', {
 
     this.zoom = 1;
   },
-  setZoom: function (zoom) {
+  setZoom(zoom) {
     this.zoom = zoom;
   },
-  getZoom: function () {
+  getZoom() {
     return this.zoom;
   },
-  setBoxSize: function (w, h) {
+  setBoxSize(w, h) {
     return this.box.setSize(w, h);
   },
-  setBoxWidth: function (w) {
+  setBoxWidth(w) {
     return this.box.setWidth(w);
   },
-  setBoxHeight: function (h) {
+  setBoxHeight(h) {
     return this.box.setHeight(h);
   },
-  getType: function () {
+  getType() {
     return this.type;
   },
-  getBaseHeight: function () {
+  getBaseHeight() {
     return this.getHeight();
   },
-  getBaseWidth: function () {
+  getBaseWidth() {
     return this.getWidth();
   },
-  addedCall: function () {},
+  addedCall() {},
 });

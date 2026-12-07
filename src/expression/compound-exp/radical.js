@@ -8,23 +8,23 @@ import binary from './binary.js';
 
 export default createClass('RadicalExpression', {
   base: binary,
-  constructor: function (radicand, exponent) {
+  constructor(radicand, exponent) {
     binary.__KityConstructor.call(this, radicand, exponent);
 
     this.setFlag('Radicand');
 
     this.setOperator(new RadicalOperator());
   },
-  setRadicand: function (operand) {
+  setRadicand(operand) {
     return this.setFirstOperand(operand);
   },
-  getRadicand: function () {
+  getRadicand() {
     return this.getFirstOperand();
   },
-  setExponent: function (operand) {
+  setExponent(operand) {
     return this.setLastOperand(operand);
   },
-  getExponent: function () {
+  getExponent() {
     return this.getLastOperand();
   },
 });

@@ -4,11 +4,11 @@
 
 import kity from '../kity.js';
 
-var divNode = document.createElement('div'),
-  NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
+const divNode = document.createElement('div');
+const NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
 
 function createText(content) {
-  var text = new kity.Text();
+  const text = new kity.Text();
 
   // Non-IE
   if ('innerHTML' in text.node) {
@@ -28,13 +28,12 @@ function createText(content) {
  * 构建节点来转换内容
  */
 function convertContent(content) {
-  divNode.innerHTML =
-    '<svg><text gg="asfdas">' + content.replace(/\s/gi, '&nbsp;') + '</text></svg>';
+  divNode.innerHTML = `<svg><text gg="asfdas">${content.replace(/\s/gi, '&nbsp;')}</text></svg>`;
   return divNode.firstChild.firstChild.textContent;
 }
 
 export default {
-  create: function (content) {
+  create(content) {
     return createText(content);
   },
 };
