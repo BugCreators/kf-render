@@ -7,7 +7,7 @@ import { extname, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const fixtures = JSON.parse(
-  await readFile(new URL('../test/fixtures/legacy-svg.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../test/fixtures/editor-svg.json', import.meta.url), 'utf8'),
 );
 const root = resolve('dist');
 const types = {
@@ -71,7 +71,7 @@ try {
       fixture.sha256,
       url,
     );
-    console.log('PASS legacy SVG: ' + url);
+    console.log('PASS editor SVG: ' + url);
     await page.close();
   }
 
@@ -135,7 +135,7 @@ try {
       };
     }, origin + '/nested/resource/');
     assert.deepEqual(errors, []);
-    assert.equal(result.exportCount, 18);
+    assert.equal(result.exportCount, 19);
     assert.equal(result.sumHasBothLimits, true);
     for (const key of ['parserPreserved', 'formulaExported', 'png', 'jpg', 'canvasPNG', 'cleared'])
       assert.equal(result[key], true, key);

@@ -45,7 +45,8 @@
     "test": "node --test",
     "build": "vite build && vite build --mode library",
     "preview": "vite preview",
-    "test:browser": "node scripts/check-browser.mjs"
+    "test:browser": "node scripts/check-browser.mjs",
+    "test:editor": "node scripts/check-editor.mjs"
   },
   "main": "./dist/kityformula-render.js",
   "module": "./dist/kityformula-render.js",

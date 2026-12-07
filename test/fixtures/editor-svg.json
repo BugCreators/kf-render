@@ -1,0 +1,87 @@
+{
+  "reference": "kityformula-editor/public/lib/kity-formula-render.all.js",
+  "sha256": "734663ffc2f9d4ea2cfbca05fa9dc0f86f5d0540e0768f15337e18f658deed06",
+  "notes": "Editor renderer executed with its existing 20 legacy example constructors and Kity 2.0.5 on Windows Chromium. Font loading completes before measurement. SVG excludes generated IDs and styles.",
+  "pages": {
+    "examples/bb.html": {
+      "box": [0, 0, 990.7, 50],
+      "sha256": "8d3e940e287900e8d5046c464c7b981c1b91560bbba439e39d07ffbc931c8561"
+    },
+    "examples/cal.html": {
+      "box": [0, 0, 1084.41, 50],
+      "sha256": "ad69329c042a7b9c7eb6b275a8c1767e6d8daa78a7f183c3e7e31b1d54f13283"
+    },
+    "examples/char.html": {
+      "box": [0, 0, 1050.36, 290],
+      "sha256": "6412184bfa7d42dea304b635fd9725f3ecbeba3ceeb3a76f5c3ada1db87b5b10"
+    },
+    "examples/expr/brackets.html": {
+      "box": [0, -0.4, 141.2, 256.2],
+      "sha256": "c42d4f9430d7c945ac4a42a416716d15fa4781c2a8494cbe00dc9ea344977573"
+    },
+    "examples/expr/frac.html": {
+      "box": [0, 0, 198.81, 318],
+      "sha256": "06f896c4ae4ebd25682078d03e1635875a72ccadf6062d59b2b51b8706cefbf9"
+    },
+    "examples/expr/func.html": {
+      "box": [0, 0, 255.38, 60],
+      "sha256": "18d57ad4a7dd5da1d395eaaa22d4dd6b8bd91fd165e7525572df5177d063236f"
+    },
+    "examples/expr/script.html": {
+      "box": [0, 0, 253.18, 1606.18],
+      "sha256": "b7f1f22ce87edeff18ac6f90188de02eb35ba7e23eef2a56d9cc93f8f16c3199"
+    },
+    "examples/expr/sqrt.html": {
+      "box": [0, 0, 389.74, 326.91],
+      "sha256": "392c54c3de50658ae95de7cf892e20daba1db62989f92a1b7279c2ed729a183f"
+    },
+    "examples/expr/sum-int.html": {
+      "box": [0, 0, 635.76, 842.04],
+      "sha256": "7539cb1451e3df038a642686cb31c1011bcfdeaf8e06deabba3825ae285b0f82"
+    },
+    "examples/frak.html": {
+      "box": [0, 0, 1042.11, 111],
+      "sha256": "5781dadcfb70331f5c3d3c4270080e363f8045f7bdf60f03e5970bb63a39415e"
+    },
+    "examples/greek.html": {
+      "box": [0, 0, 820.06, 171],
+      "sha256": "4bb6331e79f46617ce21bdf48374661a68a0a8d93a31dbdd67889b11153017a4"
+    },
+    "examples/roman.html": {
+      "box": [0, 0, 890.95, 110],
+      "sha256": "b00afaa6fad01ce38a82e81d2456aa67569c3a4a998c80784c915c0a211a1508"
+    },
+    "examples/symbol-alphabetic.html": {
+      "box": [0, -2, 587.61, 53],
+      "sha256": "8ad2bb76d36fc3b27d62b81fb1c2ddfd715a66a97d262782b7740a5f981e381b"
+    },
+    "examples/symbol-arrow.html": {
+      "box": [0, 0, 364.95, 774],
+      "sha256": "08652ca549a0bf03071776f607c6f205450ec18384f18936f4e428cb23e13e6d"
+    },
+    "examples/symbol-brackets.html": {
+      "box": [0, 0, 397.91, 53],
+      "sha256": "828777af7c57882c4b67cd56b599287aa9cc2b92c03cd7662847f4e34548ba46"
+    },
+    "examples/symbol-other.html": {
+      "box": [0, 0, 389.74, 232.91],
+      "sha256": "2975b3f5782122669707cfa52a0739a9463e42b342ec1c011ba1557fd613f16f"
+    },
+    "examples/symbol-rel1.html": {
+      "box": [0, 0, 462.61, 830],
+      "sha256": "fd323ef2972669dacfbb286db6888d21915b737a550a8e0f9cca9f5069081a21"
+    },
+    "examples/symbol-rel2.html": {
+      "box": [0, 0, 388.11, 597],
+      "sha256": "555800d9d3a97c65ab68215858e65f09cdd31490c7248d4fbb8e3c82282192b0"
+    },
+    "examples/symbol-simple.html": {
+      "box": [0, 0, 276.56, 291],
+      "sha256": "ba0204a33d0748412da8fd38593b53778d1b083ad8ea7ac69f7820a6ef1076de"
+    },
+    "examples/symbol.html": {
+      "box": [0, 0, 688.86, 290],
+      "sha256": "dd5ab8076b3f51c3828e0e98b42b38ffeeea1e220afc79c9b3a2c3790ba2a35c"
+    }
+  }
+}
