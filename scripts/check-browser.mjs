@@ -108,6 +108,9 @@ try {
       document.body.appendChild(host);
       const formula = new Formula(host);
       formula.appendExpression(new kf.FractionExpression('a', 'b'));
+      const sum = new kf.SummationExpression('i', 'n', 'i=1');
+      formula.appendExpression(sum);
+      const sumHeight = sum.getRenderBox().height;
       // A legacy editor class uses the original non-strict Kity class protocol.
       const Extended = Function(
         'return kity.createClass("EditorText", { base: kf.TextExpression, constructor: function (value) { this.callBase(value); }, setCustomFlag: function () { this.setFlag("EditorText"); } });',
@@ -125,10 +128,12 @@ try {
         png: png.startsWith('data:image/png;base64,'),
         jpg: jpg.startsWith('data:image/jpeg;base64,'),
         cleared: formula.expressions.length === 0,
+        sumHasBothLimits: sumHeight > 50,
       };
     }, origin + '/nested/resource/');
     assert.deepEqual(errors, []);
     assert.equal(result.exportCount, 18);
+    assert.equal(result.sumHasBothLimits, true);
     for (const key of ['parserPreserved', 'formulaExported', 'png', 'jpg', 'cleared'])
       assert.equal(result[key], true, key);
     console.log('PASS public API, editor inheritance and PNG/JPEG: ' + filename);

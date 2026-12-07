@@ -235,4 +235,19 @@ export default createClass('ScriptController', {
 
     return space;
   },
+  applyUpDownScript: function (target, sup, sub) {
+    const supBox = sup.getFixRenderBox();
+    const subBox = sub.getFixRenderBox();
+    const targetBox = target.getFixRenderBox();
+    const space = {
+      width: Math.max(targetBox.width, supBox.width, subBox.width),
+      height: supBox.height + subBox.height + targetBox.height,
+      top: 0,
+      bottom: 0,
+    };
+    sup.translate((space.width - supBox.width) / 2, 0);
+    target.translate((space.width - targetBox.width) / 2, supBox.height);
+    sub.translate((space.width - subBox.width) / 2, supBox.height + targetBox.height);
+    return space;
+  },
 });
