@@ -1,25 +1,23 @@
 import assert from 'node:assert/strict';
 import process from 'node:process';
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { createServer } from 'vite';
 import { launchBrowser } from './browser.mjs';
+import { loadReference, referenceScript } from './reference.mjs';
+import { pathToFileURL } from 'node:url';
 
 // Keep the editor's installed renderer untouched and substitute each build over HTTP.
 const editorRoot = resolve(process.env.EDITOR_ROOT ?? '../kityformula-editor');
 const dist = resolve('dist');
-const reference = await readFile(
-  process.env.EDITOR_REFERENCE ?? resolve(editorRoot, 'public/lib/kity-formula-render.all.js'),
-);
 const fixture = JSON.parse(
   await readFile(new URL('../test/fixtures/editor-svg.json', import.meta.url), 'utf8'),
 );
-assert.equal(
-  createHash('sha256').update(reference).digest('hex'),
-  fixture.sha256,
-  'Editor reference changed; review and recapture its SVG fixtures.',
+const reference = await loadReference(editorRoot, fixture);
+const { default: vendorAssets } = await import(
+  pathToFileURL(resolve(editorRoot, 'scripts/vendor-assets.mjs'))
 );
+let selectedRenderer;
 async function rendererMiddleware(request, response, next) {
   if (!request.url.startsWith('/__renderer__/')) return next();
   try {
@@ -29,10 +27,20 @@ async function rendererMiddleware(request, response, next) {
       response.end('<!doctype html><html><body></body></html>');
       return;
     }
+    if (pathname.endsWith('/kity.esm.js')) {
+      response.setHeader('Content-Type', 'text/javascript');
+      response.end(await readFile(resolve('vendor/kity/kity.esm.js')));
+      return;
+    }
     const file = resolve(dist, '.' + pathname.replace('/__renderer__', ''));
     if (!file.startsWith(dist + sep)) throw new Error('Invalid path');
     response.setHeader('Content-Type', extname(file) === '.woff' ? 'font/woff' : 'text/javascript');
-    response.end(pathname.endsWith('/reference.js') ? reference : await readFile(file));
+    let content = pathname.endsWith('/reference.js')
+      ? referenceScript(reference)
+      : await readFile(file);
+    if (file.endsWith('kityformula-render.js'))
+      content = content.toString().replace(/(["'])kity\1/g, '"/__renderer__/kity.esm.js"');
+    response.end(content);
   } catch {
     response.writeHead(404);
     response.end();
@@ -41,7 +49,58 @@ async function rendererMiddleware(request, response, next) {
 const server = await createServer({
   root: editorRoot,
   configFile: false,
+  publicDir: false,
+  optimizeDeps: { exclude: ['kityformula-render'] },
   plugins: [
+    vendorAssets(),
+    {
+      name: 'selected-renderer',
+      enforce: 'pre',
+      resolveId(id) {
+        if (id === 'kityformula-render') return '\0selected-renderer';
+      },
+      async load(id) {
+        if (id !== '\0selected-renderer') return;
+        const code =
+          selectedRenderer === 'reference.js'
+            ? referenceScript(reference)
+            : await readFile(resolve(dist, selectedRenderer), 'utf8');
+        if (selectedRenderer === 'kityformula-render.js') return code;
+        const names = [
+          'Formula',
+          'ResourceManager',
+          'hasLatexSymbol',
+          'Operator',
+          'Expression',
+          'CompoundExpression',
+          'TextExpression',
+          'EmptyExpression',
+          'CombinationExpression',
+          'FunctionExpression',
+          'FractionExpression',
+          'IntegrationExpression',
+          'RadicalExpression',
+          'ScriptExpression',
+          'SuperscriptExpression',
+          'SubscriptExpression',
+          'SummationExpression',
+          'BracketsExpression',
+        ];
+        return (
+          "import kity from 'kity'; const Kity = { ...kity, default: kity };\n" +
+          (selectedRenderer === 'reference.js'
+            ? "Function('Kity', " + JSON.stringify(code) + ')(Kity);'
+            : code) +
+          '\nconst api = ' +
+          (selectedRenderer === 'reference.js'
+            ? 'document.renderExports'
+            : 'KityFormulaRender.default') +
+          '; export default api; export const {' +
+          names.join(',') +
+          '} = api;'
+        );
+      },
+    },
     {
       name: 'renderer-fixtures',
       configureServer(server) {
@@ -62,18 +121,24 @@ let browser;
 
 async function load(page, filename) {
   await page.goto(origin + '/__renderer__/blank.html');
-  await page.addScriptTag({ url: origin + '/__renderer__/lib/kitygraph.all.js' });
+  await page.addScriptTag({ url: origin + '/__renderer__/lib/kity.min.js' });
   const url = origin + '/__renderer__/' + filename;
   if (filename === 'kityformula-render.js') {
-    await page.evaluate(async (url) => import(url), url);
+    await page.evaluate(async (url) => {
+      document.renderExports = (await import(url)).default;
+    }, url);
   } else {
     await page.addScriptTag({ url });
+    if (filename !== 'reference.js')
+      await page.evaluate(() => {
+        document.renderExports = window.KityFormulaRender.default;
+      });
   }
 }
 
 async function snapshot(page) {
   return page.evaluate(async (path) => {
-    const kf = window.kf;
+    const kf = document.renderExports;
     const Formula = await new Promise((done) => kf.ResourceManager.ready(done, { path }));
     const cases = {
       combination: () =>
@@ -219,7 +284,7 @@ try {
     });
     await load(page, 'kity-formula-render.all.min.js');
     const result = await page.evaluate(async (path) => {
-      const kf = window.kf;
+      const kf = document.renderExports;
       let callbacks = 0;
       const Formula = await kf.ResourceManager.ready(() => callbacks++, { path });
       await kf.ResourceManager.ready(() => callbacks++);
@@ -260,24 +325,21 @@ try {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    let substituted = false;
-    await page.route(/\/lib\/kity-formula-render\.all(?:\.min)?\.js(?:\?.*)?$/, async (route) => {
-      substituted = true;
-      if (filename === 'kityformula-render.js') {
-        await page.evaluate(async (url) => import(url), origin + '/__renderer__/' + filename);
-        await route.fulfill({ contentType: 'text/javascript', body: '' });
-      } else if (filename === 'reference.js') {
-        await route.fulfill({ contentType: 'text/javascript', body: reference });
-      } else {
-        await route.fulfill({ contentType: 'text/javascript', path: resolve(dist, filename) });
-      }
-    });
+    selectedRenderer = filename;
+    server.moduleGraph.invalidateAll();
     await page.goto(origin);
-    await page.waitForFunction(() => window.kfe?.isReady());
-    assert.equal(substituted, true, filename + ': editor must load the selected renderer');
+    await page.waitForFunction(() =>
+      document.getElementById('kfEditorContainer').editor?.isReady(),
+    );
+    assert.ok(
+      [...server.environments.client.moduleGraph.idToModuleMap.keys()].some((id) =>
+        id.includes('selected-renderer'),
+      ),
+      'editor uses selected renderer',
+    );
     for (const [index, latex] of latexCases.entries()) {
       const result = await page.evaluate((latex) => {
-        const kfe = window.kfe;
+        const kfe = document.getElementById('kfEditorContainer').editor;
         kfe.execCommand('render', latex);
         const source = kfe.execCommand('get.source');
         const container = kfe.execCommand('getPaper').container;
@@ -313,17 +375,26 @@ try {
         );
     }
     const inspection = await page.evaluate(() => ({
-      known: window.kfe.execCommand('inspect.latex', '\\alpha'),
-      unknown: window.kfe.execCommand('inspect.latex', '\\unknown'),
+      known: document
+        .getElementById('kfEditorContainer')
+        .editor.execCommand('inspect.latex', '\\alpha'),
+      unknown: document
+        .getElementById('kfEditorContainer')
+        .editor.execCommand('inspect.latex', '\\unknown'),
     }));
     assert.equal(inspection.known.supported, true);
     assert.equal(inspection.unknown.supported, false);
     await page.evaluate(() => {
-      window.kfe.execCommand('render', '\\placeholder');
-      window.kfe.execCommand('focus');
+      document.getElementById('kfEditorContainer').editor.execCommand('render', '\\placeholder');
+      document.getElementById('kfEditorContainer').editor.execCommand('focus');
     });
     await page.keyboard.insertText('x');
-    assert.equal(await page.evaluate(() => window.kfe.execCommand('get.source')), 'x');
+    assert.equal(
+      await page.evaluate(() =>
+        document.getElementById('kfEditorContainer').editor.execCommand('get.source'),
+      ),
+      'x',
+    );
     assert.deepEqual(errors, []);
     console.log('PASS actual editor, 15 formulas and keyboard input: ' + filename);
     await page.close();

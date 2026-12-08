@@ -1,3 +1,2 @@
-const kity = globalThis.kity;
-if (!kity) throw new Error('Missing Kity Graphic Lib');
+import kity from 'kity';
 export default kity;

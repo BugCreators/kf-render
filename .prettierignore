@@ -1,5 +1,5 @@
 /dist/
 /node_modules/
-/public/lib/
+/vendor/
 /src/vendor/
 package-lock.json

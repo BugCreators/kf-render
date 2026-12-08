@@ -50,8 +50,6 @@ const api = {
   SummationExpression,
   BracketsExpression,
 };
-window.kf ??= {};
-Object.assign(window.kf, api);
 export {
   Formula,
   ResourceManager,

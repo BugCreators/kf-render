@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { launchBrowser } from './browser.mjs';
+import { loadReference, referenceScript } from './reference.mjs';
 
 const fixtures = JSON.parse(
   await readFile(new URL('../test/fixtures/editor-svg.json', import.meta.url), 'utf8'),
@@ -13,20 +14,8 @@ const root = resolve('dist');
 const sourceRoot = resolve('.');
 const reference =
   process.env.COMPARE_EDITOR_REFERENCE === '1'
-    ? await readFile(
-        process.env.EDITOR_REFERENCE ??
-          resolve(
-            process.env.EDITOR_ROOT ?? '../kityformula-editor',
-            'public/lib/kity-formula-render.all.js',
-          ),
-      )
+    ? await loadReference(resolve(process.env.EDITOR_ROOT ?? '../kityformula-editor'), fixtures)
     : undefined;
-if (reference)
-  assert.equal(
-    createHash('sha256').update(reference).digest('hex'),
-    fixtures.sha256,
-    'Editor reference changed',
-  );
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -40,10 +29,10 @@ const server = createServer(async (request, response) => {
       const relative = decodeURIComponent(url.pathname.slice('/reference/'.length));
       response.setHeader('Content-Type', types[extname(relative)] ?? 'application/octet-stream');
       if (relative === 'renderer.js') {
-        response.end(reference);
+        response.end(referenceScript(reference));
       } else if (relative === 'src/demo/bootstrap.js') {
         response.end(
-          'export function loadRenderer() { return Promise.resolve({ kf: window.kf, kity: window.kity, resourcePath: new URL("/nested/resource/", location.href).href }); }',
+          'export function loadRenderer() { return Promise.resolve({ kf: document.renderExports, kity: Kity.default, resourcePath: new URL("/nested/resource/", location.href).href }); }',
         );
       } else {
         const file = resolve(sourceRoot, relative);
@@ -54,17 +43,25 @@ const server = createServer(async (request, response) => {
             .toString()
             .replace(
               '<script type="module"',
-              '<script src="/nested/lib/kitygraph.all.js"></script><script src="/reference/renderer.js"></script><script type="module"',
+              '<script src="/nested/lib/kity.min.js"></script><script src="/reference/renderer.js"></script><script type="module"',
             );
         }
         response.end(content);
       }
       return;
     }
+    if (url.pathname === '/vendor/kity.esm.js') {
+      response.setHeader('Content-Type', 'text/javascript');
+      response.end(await readFile(resolve('vendor/kity/kity.esm.js')));
+      return;
+    }
     const file = resolve(root, '.' + decodeURIComponent(url.pathname).replace(/^\/nested\//, '/'));
     if (!file.startsWith(root + sep)) throw new Error('Invalid path');
     response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
-    response.end(await readFile(file));
+    let content = await readFile(file);
+    if (file.endsWith('kityformula-render.js'))
+      content = content.toString().replace(/(["'])kity\1/g, '"/vendor/kity.esm.js"');
+    response.end(content);
   } catch {
     response.writeHead(404);
     response.end('Not found');
@@ -133,25 +130,27 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(origin + '/nested/index.html');
-    await page.addScriptTag({ url: origin + '/nested/lib/kitygraph.all.js' });
+    await page.addScriptTag({ url: origin + '/nested/lib/kity.min.js' });
     await page.evaluate(() => {
       window.kf = { Parser: { sentinel: true } };
     });
     if (filename === 'kityformula-render.js') {
       await page.evaluate(
         async (url) => {
-          window.renderExports = await import(url);
+          document.renderExports = await import(url);
+          document.testKity = (await import('/vendor/kity.esm.js')).default;
         },
         origin + '/nested/' + filename,
       );
     } else {
       await page.addScriptTag({ url: origin + '/nested/' + filename });
       await page.evaluate(() => {
-        window.renderExports = window.KityFormulaRender;
+        document.renderExports = window.KityFormulaRender;
+        document.testKity = window.Kity.default;
       });
     }
     const result = await page.evaluate(async (path) => {
-      const kf = window.kf;
+      const kf = document.renderExports.default ?? document.renderExports;
       const Formula = await kf.ResourceManager.ready(undefined, { path });
       const host = document.createElement('div');
       document.body.appendChild(host);
@@ -162,8 +161,10 @@ try {
       const sumHeight = sum.getRenderBox().height;
       // A legacy editor class uses the original non-strict Kity class protocol.
       const Extended = Function(
+        'kity',
+        'kf',
         'return kity.createClass("EditorText", { base: kf.TextExpression, constructor: function (value) { this.callBase(value); }, setCustomFlag: function () { this.setFlag("EditorText"); } });',
-      )();
+      )(document.testKity, kf);
       const expression = new Extended('x');
       expression.setCustomFlag();
       formula.appendExpression(expression);
@@ -173,9 +174,9 @@ try {
       const canvasPNG = await new Promise((done) => formula.toPNG(done));
       formula.clearExpressions();
       return {
-        exportCount: Object.keys(window.renderExports).length,
-        parserPreserved: kf.Parser.sentinel,
-        formulaExported: window.renderExports.Formula === Formula,
+        exportCount: Object.keys(document.renderExports).length,
+        parserPreserved: window.kf.Parser.sentinel,
+        formulaExported: document.renderExports.Formula === Formula,
         png: png.startsWith('data:image/png;base64,'),
         jpg: jpg.startsWith('data:image/jpeg;base64,'),
         canvasPNG: canvasPNG.startsWith('data:image/png;base64,'),

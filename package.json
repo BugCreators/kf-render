@@ -29,7 +29,8 @@
     "prettier": "^3.10.1",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "kity": "file:vendor/kity"
   },
   "type": "module",
   "engines": {
@@ -59,5 +60,8 @@
   "files": [
     "dist"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependencies": {
+    "kity": "^2.0.4"
+  }
 }

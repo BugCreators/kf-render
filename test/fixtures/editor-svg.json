@@ -1,5 +1,5 @@
 {
-  "reference": "kityformula-editor/public/lib/kity-formula-render.all.js",
+  "reference": "kityformula-editor@db9b826:public/lib/kity-formula-render.all.js",
   "sha256": "734663ffc2f9d4ea2cfbca05fa9dc0f86f5d0540e0768f15337e18f658deed06",
   "notes": "Editor renderer executed with its existing 20 legacy example constructors and Kity 2.0.5 on Windows Chromium. Font loading completes before measurement. SVG excludes generated IDs and styles.",
   "pages": {
